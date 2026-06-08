@@ -55,6 +55,7 @@ const baseLinks: NavLink[] = [
     label: "work",
     children: [
       { href: "/work", label: "overview" },
+      { href: "/work/agent-enablement", label: "agent enablement" },
       { href: "/work/projects", label: "project spotlight" },
       { href: "/work/framework", label: "consulting as a product" },
     ],

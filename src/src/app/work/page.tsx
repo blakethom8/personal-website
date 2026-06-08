@@ -88,6 +88,14 @@ export default function WorkPage() {
           <div className="grid gap-4 md:grid-cols-3">
             <ServiceCard
               number="01"
+              title="Agent Enablement & Audits"
+              description="Focused consulting for teams adopting Codex, Claude Code, and similar agentic tools. We map the workspace, set up the environment, build reusable context, review logs, and turn ad hoc prompting into governed workflows."
+              tags={["Codex", "Claude Code", "Onboarding", "Audits", "Workflow Design"]}
+              cta={{ label: "service page →", href: "/work/agent-enablement" }}
+              open
+            />
+            <ServiceCard
+              number="02"
               title="Bespoke AI Applications"
               status="coming soon"
               description="Deep-engagement builds for organizations that want real capability — not a demo. Data analytics pipelines, enhanced dashboards, data analyst bots, LLM workflows, and CRM/CRUD applications. We learn your world, build inside your environment, and leave you with something that compounds."
@@ -95,18 +103,17 @@ export default function WorkPage() {
               cta={{ label: "one-pager →", href: "/work/framework" }}
             />
             <ServiceCard
-              number="02"
+              number="03"
               title="Personal AI Assistant Setup"
               description="1:1 buildouts of a local personal assistant — the same setup I use every day. Email management, project tracking, a local agent running on a Mac Mini that knows your context and works while you sleep. Taking my hands-on experience with OpenClaw and making it yours."
               tags={["OpenClaw", "Email Automation", "Local Agent", "Mac Mini"]}
             />
             <ServiceCard
-              number="03"
+              number="04"
               title="Open to Opportunities"
               description="Not everything fits a box. If you're wrestling with AI strategy, trying to articulate ROI to leadership, or just want a sharp thinking partner — let's talk. I'm open to advising, fractional work, or whatever form of collaboration creates real value."
               tags={["Strategy", "AI Advisory", "ROI", "Communication"]}
               cta={{ label: "get in touch →", href: "/contact" }}
-              open
             />
           </div>
         </Panel>
