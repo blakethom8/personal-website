@@ -14,6 +14,7 @@ Blake is the owner and is driving the story. This folder lets another account, c
 |---|---|---|
 | Storyboard board | https://claude.ai/artifact/FzV1ByufSkqW24V8eMgCea | Six tabs: Storyboard and Script (Order A), Order B storyboard and script, Order C storyboard and script. Private to Blake until shared. |
 | Animated build | https://claude.ai/artifact/AfQkmxuiMRjR6x2h2zhGCj | Order C, frames 1 to 27, playable. Private to Blake until shared. |
+| Scene board | https://claude.ai/artifact/DzhWeEdrbVfGfTPTqNtC1C | Whiteboard for working out scenes with Blake: a first sketch of the desk opening, the ten Order C parts with a guessed place for each, and open questions. Private to the platforms account until shared. |
 | First pass | https://claude.ai/artifact/Tf55aSKnwZkCs3ggeHYaJe | One 3D scene of a context tower. Superseded; kept in `archive/`. |
 | Style reference | https://claude.ai/artifact/Cy2d8Vn63CnzCtonA1LSah | "The Last Boring Slide", a third-party deck Blake liked for its travel between environments. Not ours; do not copy it. |
 
@@ -26,7 +27,11 @@ Blake needs to share the two private artifacts with platforms@mydoclist.com, wit
   - **Order B** (51 frames): shows the whole harness right after the opening as a six-part map, then covers it part by part.
   - **Order C** (46 frames, newest): makes the re-sent conversation the centre of the opening, then turns it into the question the harness answers. Blake asked for this one; it is the one built as animation.
 - **No order is chosen yet.** Record Blake's choice here when he makes it.
-- **Blake has broader changes in mind** that are not written down yet. Ask him for them and list them here before rebuilding.
+- **Blake has broader changes in mind.** The list so far is below; keep adding to it before rebuilding.
+
+### Blake's broader changes
+
+1. **New look (2026-11-29).** Move away from the dark grid-floor "cyberspace" rooms. The first view of the world should be a computer on a desk, in the warm, sunlit style of "The Fable of Clawd" (https://claude.ai/artifact/BkA6dzdGMx796WymCFpRyZ, a third-party film; a reference for the look, not something to copy). Scenes and layout are being worked out on the scene board before any rebuild.
 
 ## Decisions Blake has made
 
