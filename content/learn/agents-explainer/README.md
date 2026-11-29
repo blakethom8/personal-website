@@ -32,6 +32,18 @@ Blake needs to share the two private artifacts with platforms@mydoclist.com, wit
 ### Blake's broader changes
 
 1. **New look (2026-11-29).** Move away from the dark grid-floor "cyberspace" rooms. The first view of the world should be a computer on a desk, in the warm, sunlit style of "The Fable of Clawd" (https://claude.ai/artifact/BkA6dzdGMx796WymCFpRyZ, a third-party film; a reference for the look, not something to copy). Scenes and layout are being worked out on the scene board before any rebuild.
+2. **New outline (2026-11-29), written by Blake on the scene board.** It replaces Orders A, B and C unless he says otherwise. The focus is how the system communicates and where things run. Compaction and the context window are dropped for now. The nine parts:
+   1. Opening clip: an agent does a real task in Claude (find a CRM contact not called in two weeks, give talking points from a month of sales), then "let's break down everything that just happened".
+   2. A call and response: text in, text out; the model runs on chips on servers; an API is a structured message.
+   3. Sessions: each call knows nothing of the last; the code stacks the messages and re-sends them; that packet is the context.
+   4. How Claude knows it is you: system context, with early OpenClaw's startup files as the example and a directory of files on screen.
+   5. Where everything else lives: the pipeline code is separate from the model. The design is the harness; the running process is a node, in the cloud or on your computer.
+   6. How text takes action: a tool call is a structured message run by another process; the ordering-at-a-counter analogy; a worked example against a separate database.
+   7. How Claude knows its tools: the harness puts the tool list in the system context; long or similar tool lists confuse the model.
+   8. Claude Code: code is text files, so a few file and command tools are enough.
+   9. Putting it together: a simple online session, an online session where the agent has its own computer, and a local session.
+
+   A first narration and visuals draft for each part sits beside Blake's notes on the scene board. Open points from the review: use one example (the CRM) throughout instead of the party list; "brain" versus the earlier "text engine"; whether to use both "harness" and "node"; and whether "where it lives" is told once (after tools) or twice.
 
 ## Decisions Blake has made
 
