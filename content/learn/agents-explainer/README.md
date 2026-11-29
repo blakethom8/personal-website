@@ -53,6 +53,12 @@ Blake needs to share the two private artifacts with platforms@mydoclist.com, wit
 
 Nothing from the review is still open.
 
+### Beats
+
+Each part is being split into beats on the scene board: one frame per idea, with the narration line, the camera move and a running time under it. Done so far:
+
+- **Part 1, the opening clip: six beats, about 37 seconds.** The desk (wide); push in on the laptop; the ask types itself; the work (Claude and the CRM side by side, two tool calls, no voice); the answer; freeze, with four empty tags that later parts fill in (the ask, the tool calls, the link, the CRM). On-screen example data is invented: Lakeside Clinic, Dana Reyes, last called 16 days ago.
+
 ## Decisions Blake has made
 
 The story
