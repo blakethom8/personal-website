@@ -47,7 +47,9 @@ Blake needs to share the two private artifacts with platforms@mydoclist.com, wit
    A first narration and visuals draft for each part sits beside Blake's notes on the scene board.
 3. **Terms (2026-11-29).** Call the model **the brain** and the program around it **the harness**. This replaces "text engine" above. Do not use "node": say "where the harness runs".
 
-Still open from the review: one example (the CRM) throughout instead of the party list, which the draft assumes; and whether "where it lives" is told once, after tools, or twice.
+4. **Where the harness runs (2026-11-29).** Part 5 only plants the idea that the harness is code and has to run somewhere, in the cloud or on your computer. The detail of what each place can reach waits for part 10.
+
+Still open from the review: one example (the CRM) throughout instead of the party list, which the draft assumes.
 
 ## Decisions Blake has made
 
