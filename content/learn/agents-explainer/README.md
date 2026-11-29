@@ -49,7 +49,9 @@ Blake needs to share the two private artifacts with platforms@mydoclist.com, wit
 
 4. **Where the harness runs (2026-11-29).** Part 5 only plants the idea that the harness is code and has to run somewhere, in the cloud or on your computer. The detail of what each place can reach waits for part 10.
 
-Still open from the review: one example (the CRM) throughout instead of the party list, which the draft assumes.
+5. **One example throughout (2026-11-29).** The CRM from the opening clip is the example in every part, with three tools: find contacts, get sales history, and log a call. The party invite list in Blake's board notes is replaced by it.
+
+Nothing from the review is still open.
 
 ## Decisions Blake has made
 
