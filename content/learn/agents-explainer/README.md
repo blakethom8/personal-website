@@ -58,6 +58,7 @@ Nothing from the review is still open.
 Each part is being split into beats on the scene board: one frame per idea, with the narration line, the camera move and a running time under it. Done so far:
 
 - **Part 1, the opening clip: six beats, about 37 seconds.** The desk (wide); push in on the laptop; the ask types itself; the work (Claude and the CRM side by side, two tool calls, no voice); the answer; freeze, with four empty tags that later parts fill in (the ask, the tool calls, the link, the CRM). On-screen example data is invented: Lakeside Clinic, Dana Reyes, last called 16 days ago.
+- **Part 2, a call and response: six beats, about 33 seconds.** Text in, text out (a page into the brain, a different page out); not on your computer (a wire leaves the laptop and runs out of the window); the brain (an aisle of servers, one chip lifted out, the network lit above); the message (a card travels the wire); inside the message (the card opens: your words lit, the fields around them are the rules); out and back (one card each way, and the "link" tag from the opening freeze now reads "API call"). The brain is sketched as a network of nodes, not an anatomical brain.
 
 ## Decisions Blake has made
 
