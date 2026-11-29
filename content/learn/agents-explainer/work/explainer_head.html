@@ -1,0 +1,69 @@
+<title>How Agents Work</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* One canvas, many rooms. Each section is its own environment; a wipe carries you between them. A single dark world by choice. */
+:root{
+  --bg:#060913; --ink:#eef1f8; --sub:#c3cad9; --dim:#8e97ab; --line:#2a3348; --panel:rgba(10,14,26,.94); --btn:rgba(10,14,26,.6);
+  --accent:#9c8bff;
+  --display:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 var(--display)}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:manipulation;cursor:pointer}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 50%,rgba(2,3,8,.72) 100%)}
+#ui{position:fixed;inset:0;pointer-events:none;box-sizing:border-box;display:grid;grid-template-rows:auto 1fr auto;gap:12px;
+  padding-block:calc(18px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#ui button,.panel{pointer-events:auto}
+.hud{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.hud b{color:var(--ink);font-weight:500}
+.prog{display:grid;gap:6px;justify-items:end}
+.prog .bar{width:min(200px,36vw);height:3px;background:var(--line)}
+.prog .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;min-width:0}
+.cap{min-width:0;flex:1 1 360px;max-width:min(760px,100%);transition:opacity .3s,transform .3s}
+.cap.out{opacity:0;transform:translateY(10px)}
+.cap h1{margin:0;font:700 clamp(26px,3.8vw,52px)/1.04 var(--display);letter-spacing:-.02em;text-wrap:balance;max-width:20ch}
+.cap p{margin:.6em 0 0;font:400 clamp(14px,1.25vw,17.5px)/1.5 var(--display);color:var(--sub);max-width:68ch;text-wrap:pretty;
+  background:rgba(6,9,19,.55);padding:10px 12px;border-left:2px solid var(--accent)}
+body.notext .cap p{display:none}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+.ctl button{all:unset;cursor:pointer;font:500 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:10px 12px;border:1px solid var(--line);background:var(--btn)}
+.ctl button:hover{color:var(--ink);border-color:var(--dim)}
+.ctl button:focus-visible,.list button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ctl button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.list{inset:0;border:0;overflow:auto;box-sizing:border-box;padding:calc(40px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) 40px max(24px,env(safe-area-inset-left,0px));display:grid;align-content:start;gap:2px}
+.list h2{margin:18px 0 4px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.list button{all:unset;cursor:pointer;display:flex;gap:16px;align-items:baseline;padding:6px 4px;font:600 clamp(17px,2vw,24px)/1.2 var(--display);color:var(--sub)}
+.list button span{font:400 12px var(--mono);color:var(--dim);min-width:2.2em}
+.list button:hover,.list button[aria-current=true]{color:var(--ink)}
+.help{right:max(16px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:16px 20px;display:grid;grid-template-columns:auto auto;gap:4px 20px;font:400 13px var(--mono);max-width:calc(100vw - 32px);box-sizing:border-box}
+.help span{color:var(--dim)}
+.toast{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 14px;font:400 12px var(--mono);transition:opacity .4s;pointer-events:none}
+.fail{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font:400 18px var(--display)}
+@media (max-width:700px){.ctl button{padding:9px}.cap p{max-height:30vh;overflow:auto}}
+@media (prefers-reduced-motion:reduce){.cap{transition:none}}
+</style>
+<canvas id="stage" tabindex="0" aria-label="An animated explanation of how AI agents work"></canvas>
+<div id="vig"></div>
+<div id="ui">
+  <div class="hud"><div id="where"></div><div class="prog"><div>frame <b id="fn">01</b> / <span id="ft"></span></div><div class="bar"><i id="fill"></i></div></div></div>
+  <div></div>
+  <div class="foot">
+    <div class="cap" id="cap" aria-live="polite"><h1 id="capT"></h1><p id="capS"></p></div>
+    <div class="ctl">
+      <button id="bBack" aria-label="Back">&larr;</button>
+      <button id="bNext" aria-label="Next">Next &rarr;</button>
+      <button id="bList">Frames</button>
+      <button id="bText" aria-pressed="true">Narration</button>
+      <button id="bAuto" aria-pressed="false">Auto</button>
+      <button id="bSound" aria-pressed="true">Sound</button>
+      <button id="bHelp" aria-label="Keyboard shortcuts">?</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

@@ -1,0 +1,134 @@
+# Agents explainer: handoff
+
+An animated, click-through explainer of how AI agents work. It starts from one API call, shows that every call re-sends the whole conversation, introduces the harness that runs that messaging pipeline, then goes from chatbot to agent with tools.
+
+Blake is the owner and is driving the story. This folder lets another account, currently the platforms account, pick up the work.
+
+- **Linear:** [BSC-26](https://linear.app/mydoclist/issue/BSC-26/agents-explainer-pick-up-the-storyboard-and-animated-build) in Bay Street
+- **Branch:** `agents-explainer`. Do not merge or push this to `main` without Blake: a push to `main` deploys the site.
+- **This repository is public.** Keep course material and private notes out of it.
+
+## Where things are
+
+| What | Link | Notes |
+|---|---|---|
+| Storyboard board | https://claude.ai/artifact/FzV1ByufSkqW24V8eMgCea | Six tabs: Storyboard and Script (Order A), Order B storyboard and script, Order C storyboard and script. Private to Blake until shared. |
+| Animated build | https://claude.ai/artifact/AfQkmxuiMRjR6x2h2zhGCj | Order C, frames 1 to 27, playable. Private to Blake until shared. |
+| First pass | https://claude.ai/artifact/Tf55aSKnwZkCs3ggeHYaJe | One 3D scene of a context tower. Superseded; kept in `archive/`. |
+| Style reference | https://claude.ai/artifact/Cy2d8Vn63CnzCtonA1LSah | "The Last Boring Slide", a third-party deck Blake liked for its travel between environments. Not ours; do not copy it. |
+
+Blake needs to share the two private artifacts with platforms@mydoclist.com, with edit access, from each artifact's Share menu. With edit access, a Claude session on that account can read the full page and republish to the same link.
+
+## State on 2026-11-29
+
+- **Three story orders exist** for the same frames, on the board's tabs:
+  - **Order A** (the main Storyboard and Script tabs, 47 frames): builds up the moving parts, then asks "who controls the flow?" and names the harness.
+  - **Order B** (51 frames): shows the whole harness right after the opening as a six-part map, then covers it part by part.
+  - **Order C** (46 frames, newest): makes the re-sent conversation the centre of the opening, then turns it into the question the harness answers. Blake asked for this one; it is the one built as animation.
+- **No order is chosen yet.** Record Blake's choice here when he makes it.
+- **Blake has broader changes in mind** that are not written down yet. Ask him for them and list them here before rebuilding.
+
+## Decisions Blake has made
+
+The story
+
+- Call the model a **text engine**, not a black box.
+- A conversation **never starts blank**: settings and startup context are in place before the user types. Show the system context **on top of the stack** whenever the stack appears.
+- Show that the startup files (OpenClaw's `SOUL.md`, `USER.md`, `AGENTS.md`, `MEMORY.md`) are **plain Markdown, just written notes**.
+- Make the point that **each call doesn't magically remember**: all past messages are included every time. This should carry the opening (Order C).
+- Explain **sessions**: each conversation has its own history. Show the spine of an AI app with a session store (Redis or a database), and **show the messages as database rows** next to the message cards.
+- The **harness** wraps around the model, **controls the flow of messages** and how the system behaves. It is not a black box; it runs on clear rules. Name its key parts: interface, sessions, startup files, compaction, rules, tools.
+- Before naming the harness, there should be a **question moment**: how do we control this flow of messages? What is the system around the model?
+- Cover the **context window** and that **window sizes differ by model**, then **compaction**, whose rules are set by the harness.
+- Show **tokens in and tokens out**, and what each contains.
+- Show that **one model runs in many harnesses**: a Claude model in the Claude app, and the same model in Perplexity, Cursor or your own harness.
+- Frame the next part as **going from a chatbot to an agent that can do things**. First show how text out can drive systems; build a tool call by hand; show that the other system publishes its own rules; then the standard menu of tools. Explain a standard tool call **before** grep; grep comes later, for coding agents.
+- In the agent part, go deeper on **when the loop stops**, and on **where the code runs**: your computer, or a prepared Linux box (a virtual machine) in the cloud.
+
+The look
+
+- Box-and-arrow thinking from the two reference documents (below), rendered as **lit 3D**, not flat wireframes.
+- **Travel between environments**, as in the style reference, not one view throughout.
+- Show **the Claude app itself** and **a user's computer** where it helps.
+- Real Claude screenshots were suggested (for example `/context` in Claude Code). None have been collected yet.
+
+## Open decisions
+
+These are marked in yellow on the board.
+
+- Which story order: A, B or C.
+- "Text engine", or another name such as "text predictor" or "the writer".
+- The opening API example uses OpenAI's format, as Blake's notes said; the laptop pilot frames use Claude's. Pick one.
+- Call the model's tool request an "order" (a kitchen ticket) or a "prescription" (the doctor writes it, the pharmacy fills it).
+- OpenClaw's files as the startup-files example, or Claude Code's `CLAUDE.md`, or both.
+- Name Redis on screen, or just "session store".
+- Real database rows from a QA persona's conversation in hosted development, or the example rows.
+- Which current models to show on the window-size chart. The chart uses launch figures from 2020 to 2024; look up current sizes before naming 2026 models.
+- How generic the Claude app window should look.
+- Ways out of the loop beyond the four shown: the context fills, a tool keeps failing, the user presses stop.
+- Workflows versus agents: one frame, or its own section.
+- Length: Order C is about 19 minutes of narration. Consider splitting at "from chatbot to agent".
+
+## How it's built
+
+Everything that runs lives in `work/`. Run commands from that folder. You need Node and Playwright with Chromium, which are preinstalled in Claude cloud sessions.
+
+**The storyboard board** (`agents-narration-board.html`)
+
+- Frame data lives in `frames.js`: one entry per frame with title `t`, narration `say`, moves `mv`, an optional question `ask` (shown in yellow), and a diagram spec `d`.
+- The diagram spec places things on a 320 by 180 grid:
+  - `n` boxes: `[id, x, y, width, label, kind]`
+  - `e` arrows between boxes: `[from, to, label, dashed, curve]`
+  - `a` free arrows: `[x1, y1, x2, y2, label, dashed]`
+  - `c` code panels: `[x, y, width, lines, highlightedLineIndexes]`
+  - `z` zones: `[x, y, w, h, label]`
+  - `b` bars: `[y, segments, showLimit]`, where each segment is `[width, kind, label]`
+  - `t` text: `[x, y, text, anchor]`
+  - `lap` a laptop running the app
+
+  Box kinds set the colour: `io` (coral) is a person, an input or an output; `llm` (green) is a model call; `code` (violet) is ordinary code such as the harness, tools or memory; `plain` (slate) is a place or a system.
+- The board embeds its own copy of `frames.js`. After editing `frames.js`, run `node sync-board.js`.
+- `node rf.js` re-renders every still into `frames/NN.jpg` using `render.html`. `rfb.js` and `rfc.js` render the extra images used only by Orders B and C (`frames/b-*.jpg` and `frames/c-*.jpg`) from `frames_b.js` and `frames_c.js`.
+- The Order B and Order C lists, and their reworded narration, are inside the board page itself (search for `const OB=[` and `const OC=[`).
+- `node nb.js` loads the board headless and reports the frame count and any script errors.
+
+**The animated build** (`how-agents-work.html`)
+
+- Made of three parts: `explainer_head.html` (page and styles), `explainer_data.js` (the frames) and `explainer_engine.js` (the 3D engine: rooms per section, wipes, staggered reveals, typing code panels, camera fitting above the caption, sound, autoplay).
+- `node mkdata.js 27` resolves Order C frames 1 to 27 from `frames.js`, `frames_c.js` and the board's Order C list into `explainer_data.js`. Change 27 to build further.
+- `node build-explainer.js` assembles the page.
+- `node ex.js 2 8 13` screenshots the listed frames after their reveal; `node exback.js` stress-tests fast forward and back.
+
+**Publishing**
+
+- Publish with Claude's Artifact tool, passing the existing artifact URL so the link stays the same.
+- The board is published with `frames/*.jpg` as supporting files at the same relative paths. The animated build is a single file.
+
+## What to do next
+
+1. Get Blake's broader changes and his choice of order, and write both here.
+2. Give the five frames that carry the argument their own animation instead of the generic pop-in:
+   - call 1 growing into call 2 and call 3, as one card that keeps extending
+   - the stack flying to the model
+   - the token bars growing
+   - a packet travelling the pipeline loop
+   - the harness shell closing around the model
+3. Extend the animated build past frame 27 into the chatbot-to-agent section.
+4. Optional voiceover. ElevenLabs was connected in Blake's session; it is a paid call, so ask Blake first.
+
+## Known gaps
+
+- The animation uses one generic pop-in for every frame, and frames don't carry over into each other.
+- The side labels in scenes are small, especially on a phone.
+- Reworded frames in Orders B and C still show their original image.
+- The board's last sections (Memory, Tools, Where it runs) are left over from earlier drafts and repeat material; Orders B and C reorganise them.
+
+## Source material
+
+- Blake's guide in this repository, "How AI Agents Actually Work": `content/learn/learn-agents-guide/`. It has the engine-and-car framing, the package analogy, the goldfish problem and the calendar example.
+- Anthropic, "Building effective agents": https://www.anthropic.com/research/building-effective-agents. Blake likes its diagram style: the augmented LLM, the workflow patterns and the agent loop.
+- Datalumina GenAI Accelerator, week 2, "Types of LLM-Based AI Systems", by Dave Ebbelaar. A paid course deck, so it is not in this repository; ask Blake for it. What helped: five system types (chatbots, content generation, document intelligence, augmented workflows, autonomous agents), each paired with a real screenshot or client diagram laid out as input, processing and output.
+- Blake's notes, emailed to himself on 2026-11-25, summarised here:
+  - The frame: business software is changing in three areas, tools and interfaces, business models and customer engagement, and security and agents.
+  - The guide: you need only a small amount of knowledge, mostly how the pieces connect.
+  - The flow he outlined: tokens in and text out, using a ChatGPT API call as the example; then messages and context; the agent loop; memory; tools; and finally how it all reaches your computer and where the "core node" of functionality lives.

@@ -1,0 +1,428 @@
+<title>Inside the Window</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Seven rooms, one canvas. Each idea has its own place; a wipe carries you between them. Tokens flip between a dark and a light tone per room. */
+:root{
+  --bg:#07060c; --ink:#eef1f8; --sub:#c3cad9; --dim:#8e97ab; --line:#2a3348; --panel:rgba(13,18,31,.94); --btn:rgba(12,17,29,.6); --shade:rgba(4,6,12,.7);
+  --sys:#f0b341; --tools:#2fb7a8; --proj:#a5cf4c; --mem:#e56fc4; --user:#ff6a57; --asst:#e9ecf5; --result:#6f80ff; --warn:#ff5a4d;
+  --display:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+body[data-tone=light]{--ink:#12151d; --sub:#3c4454; --dim:#5b6475; --line:#b9c0ca; --panel:rgba(246,247,249,.96); --btn:rgba(255,255,255,.55); --shade:rgba(120,130,140,.22)}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 var(--display)}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:manipulation;cursor:pointer}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,var(--shade) 100%)}
+#ui{position:fixed;inset:0;pointer-events:none;box-sizing:border-box;
+  padding-block:calc(18px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;grid-template-rows:auto 1fr auto;gap:12px}
+#ui button,.panel{pointer-events:auto}
+.hud{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.hud b{color:var(--ink);font-weight:500}
+.meter{display:grid;gap:6px;justify-items:end;min-width:0}
+.meter .bar{width:min(180px,34vw);height:3px;background:var(--line)}
+.meter .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;min-width:0}
+.cap{min-width:0;flex:1 1 320px;max-width:min(680px,100%);transition:opacity .28s,transform .28s}
+.cap.out{opacity:0;transform:translateY(10px)}
+.cap h1{margin:0;font:700 clamp(27px,4.5vw,62px)/1.03 var(--display);letter-spacing:-.02em;text-wrap:balance;max-width:18ch}
+.cap p{margin:.55em 0 0;font:400 clamp(15px,1.5vw,21px)/1.4 var(--display);color:var(--sub);max-width:46ch;text-wrap:pretty}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+.ctl button{all:unset;cursor:pointer;font:500 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding:10px 12px;border:1px solid var(--line);background:var(--btn)}
+.ctl button:hover{color:var(--ink);border-color:var(--dim)}
+.ctl button:focus-visible,.list button:focus-visible{outline:2px solid var(--result);outline-offset:2px}
+.ctl button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;font:500 12px/1.2 var(--mono);color:var(--ink);white-space:nowrap;opacity:0;will-change:transform,opacity}
+.lab i{width:26px;height:1px;background:var(--dim);flex:none}
+.lab em{font-style:normal;color:var(--dim)}
+.lab u{width:8px;height:8px;flex:none;text-decoration:none}
+.lab.c i{display:none}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.notes{left:0;right:0;bottom:0;border-width:1px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:6px}
+.notes p{margin:0;max-width:72ch;font:400 17px/1.45 var(--display)}
+.notes small{font:400 12px var(--mono);color:var(--dim)}
+.list{inset:0;border:0;overflow:auto;padding:calc(48px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) 48px max(24px,env(safe-area-inset-left,0px));display:grid;align-content:start;gap:4px}
+.list button{all:unset;cursor:pointer;display:flex;gap:18px;align-items:baseline;padding:10px 6px;font:600 clamp(22px,3.4vw,40px)/1.1 var(--display);color:var(--dim)}
+.list button span{font:400 12px var(--mono)}
+.list button:hover,.list button[aria-current=true]{color:var(--ink)}
+.help{right:max(16px,env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:16px 20px;display:grid;grid-template-columns:auto auto;gap:4px 20px;font:400 13px var(--mono);max-width:calc(100vw - 32px);box-sizing:border-box}
+.help span{color:var(--dim)}
+.toast{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:8px 14px;font:400 12px var(--mono);transition:opacity .4s;pointer-events:none}
+.fail{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font:400 18px var(--display)}
+@media (max-width:640px){.ctl button{padding:9px 9px}.lab{font-size:10.5px}.lab i{width:12px}}
+@media (prefers-reduced-motion:reduce){.cap{transition:none}}
+</style>
+
+<canvas id="stage" tabindex="0" aria-label="An animated walk through how AI agents work"></canvas>
+<div id="shade"></div>
+<div id="labels"></div>
+<div id="ui">
+  <div class="hud">
+    <div id="where"></div>
+    <div class="meter"><div>step <b id="stepN">01</b> / <span id="stepT"></span></div><div class="bar"><i id="fill"></i></div></div>
+  </div>
+  <div></div>
+  <div class="foot">
+    <div class="cap" id="cap" aria-live="polite"><h1 id="capT"></h1><p id="capS"></p></div>
+    <div class="ctl">
+      <button id="bBack" aria-label="Back">&larr;</button>
+      <button id="bNext" aria-label="Next">Next &rarr;</button>
+      <button id="bScenes">Scenes</button>
+      <button id="bNotes" aria-pressed="false">Notes</button>
+      <button id="bSound" aria-pressed="true">Sound</button>
+      <button id="bHelp" aria-label="Keyboard shortcuts">?</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
+const E=x=>{x=clamp(x);return x*x*(3-2*x)}, win=(x,a,b)=>E((x-a)/(b-a));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fail=t=>document.body.insertAdjacentHTML('beforeend',`<div class="fail">${t}</div>`);
+if(!window.THREE){fail('The 3D library did not load. Reload the page to try again.');return}
+try{await Promise.race([Promise.all([document.fonts.load('500 30px "JetBrains Mono"'),document.fonts.load('700 30px "JetBrains Mono"')]),new Promise(r=>setTimeout(r,1800))])}catch(e){}
+
+/* ---------- the script ---------- */
+const ENVS=[
+ {id:'box',name:'The black box',tone:'dark',bg:'#07060c',grid:'#6a5cc8',wipe:0},
+ {id:'call',name:'The API call',tone:'dark',bg:'#06122a',grid:'#4f7fd8',wipe:1},
+ {id:'context',name:'Messages and context',tone:'light',bg:'#e6eaee',grid:'#8a95a3',wipe:2},
+ {id:'loop',name:'The agent loop',tone:'dark',bg:'#04161a',grid:'#2f9f93',wipe:3},
+ {id:'memory',name:'Memory',tone:'dark',bg:'#0c111d',grid:'#5b6a92',wipe:4},
+ {id:'tools',name:'Tools',tone:'dark',bg:'#170f07',grid:'#b07a2a',wipe:1},
+ {id:'where',name:'Where it runs',tone:'light',bg:'#ecede5',grid:'#9a9c8c',wipe:2}];
+const BEATS=[
+ {env:'box',dur:4,camIn:[0,2.6,18,0,2,0],cam:[0,2.3,11.5,0,1.9,0],t:'How do AI agents work?',sub:'You do not need to be an expert in any one layer. You need to know how the parts connect.',
+  n:'Set the frame. Every layer of this stack deserves its own deep dive, but the knowledge needed to get a lot out of agents is small. It is mostly about how the pieces fit together.'},
+ {env:'box',dur:5,cam:[0,2.7,13,0,2,0],t:'A model is a black box.',sub:'Text goes in as tokens. Text comes out, one token at a time.',
+  n:'How it works inside is above our pay grade. From the outside it takes a block of input and produces a string of text.'},
+ {env:'box',dur:4,cam:[10,9,22,0,1.5,-8],t:'It runs on someone else’s computer.',sub:'The model lives on the provider’s servers. You send it a message and wait for the reply.',
+  n:'Pull back: the box is one of many in a server hall owned by OpenAI, Anthropic or Google. Nothing here is on your machine.'},
+ {env:'call',dur:5,camIn:[0,6.5,23,0,1.6,0],cam:[0,4,17,0,1.7,0],t:'An API is how programs talk.',sub:'A structured message goes out. A structured message comes back.',
+  n:'APIs are how systems on the internet send messages and commands to each other. We come back to them later; for now, one call and one response.'},
+ {env:'call',dur:7,cam:[-3.2,3.1,9.8,-3.2,3.0,0],t:'This is what you send.',sub:'A single call to ChatGPT’s API, simplified.',
+  n:'Walk the highlights: which model, the instructions, your message, the settings. These tell the model how to behave and hand it a prepared package of text.'},
+ {env:'call',dur:8,cam:[2.6,3.1,9.8,2.6,3.0,0],t:'This is what comes back.',sub:'The reply, why it stopped, and what it cost in tokens.',
+  n:'The request travels to the provider. The response is also structured: the text is one field among several. finish_reason matters a lot in a minute.'},
+ {env:'call',dur:3.6,cam:[0.6,3.5,14.5,0.6,3.4,0],t:'Everything you sent is the context.',sub:'The model saw that package and nothing else. Not your files. Not your last chat.',
+  n:'Context is simply what was in the request. For now the reply is only a message. Soon it will also carry commands.'},
+ {env:'context',dur:6,camIn:[-1.2,4,18,-1.2,3.5,0],cam:[-1.2,3.9,14,-1.2,3.5,0],t:'The model forgets everything after each reply.',sub:'So how does a chat seem to remember?',
+  n:'One message goes to the model, one reply comes back. Then the model is blank again.'},
+ {env:'context',dur:7,cam:[-1.2,3.7,14,-1.2,3.3,0],t:'The app sends the whole conversation again. Every time.',sub:'The model is not remembering. It is rereading.',
+  n:'Watch the bundle that flies to the model grow each turn: one message, then three, then five. That re-sent transcript is the only memory a chat has.'},
+ {env:'context',dur:5,cam:[-3.6,3.4,13.5,-3.6,3.2,0],t:'That stack is the context window. It has a limit.',sub:'System instructions, tool definitions and every message so far all have to fit.',
+  n:'The frame is the window. A long conversation reaches the edge of it.'},
+ {env:'loop',dur:6,camIn:[0,9,21,0,1.5,0],cam:[-2.2,4.6,13.5,-2.2,2.9,0],t:'Sometimes the reply is not an answer. It is a request.',sub:'Here the model asks for a tool called read_calendar. It cannot run it.',
+  n:'Same response shape as before, but finish_reason is now tool_calls and the message names a function and its arguments.'},
+ {env:'loop',dur:6,cam:[2.2,4.6,13.5,2.2,2.9,0],t:'A program on your side runs it.',sub:'That program is the harness. It runs the tool and adds the result to the conversation.',
+  n:'The model never touches your calendar. The harness does, then appends the result as a new message.'},
+ {env:'loop',dur:7,cam:[0,11,13,0,.3,0],t:'Then it calls the model again.',sub:'Ask, run, append, repeat. That loop is what makes it an agent.',
+  n:'Left lobe is a model call, right lobe is a tool run, and the harness sits at the crossing. Let it run three laps.'},
+ {env:'loop',dur:4,cam:[0,4.6,13.5,0,3,0],t:'It ends when the model answers in plain text.',sub:'',
+  n:'finish_reason goes back to stop. No tool request means the loop is done.'},
+ {env:'memory',dur:8,camIn:[6,7,30,2,5,0],cam:[4,5.5,23,2,5,0],t:'Every lap adds to the stack.',sub:'Each tool result stays in the context and is sent again on the next call.',
+  n:'White slabs are model turns, blue slabs are tool results. The label on top is how full the window is.'},
+ {env:'memory',dur:5,cam:[-8,5,20,-3,4,0],t:'When it is full, old turns are squeezed into a summary.',sub:'The work goes on. The detail that fell out is gone.',
+  n:'This is compaction. It is why an agent late in a long session can lose a decision made early on.'},
+ {env:'memory',dur:6,cam:[-5,4,20,-3,3,0],t:'Memory is a file.',sub:'The agent writes a note to disk. Then the session ends and the window is gone.',
+  n:'No special memory organ. A file write, like any other tool call. When the session ends only the file is left.'},
+ {env:'memory',dur:5,cam:[-3,4,18,-2,3,0],t:'The next session loads it back in.',sub:'Nothing was remembered. It was written down and read again.',
+  n:'Instruction files work the same way: loaded into every new window before you type.'},
+ {env:'tools',dur:7,camIn:[0,3.6,14,0,3.2,0],cam:[1.3,3.2,8.8,1.3,3.2,0],t:'A tool is a description the model can read.',sub:'A name, what it does, and what to pass in.',
+  n:'Tool definitions are text in the context, sent on every call. The model picks a tool by reading its description, so the wording matters.'},
+ {env:'tools',dur:5,cam:[-1.6,4,15,-1.6,3.9,-2],t:'General tools and purpose-built tools.',sub:'A few general tools can do almost anything, slowly. A purpose-built tool does one job in one step.',
+  n:'Reading files and running commands gets an agent a long way. A tool built for your job is faster and harder to misuse.'},
+ {env:'tools',dur:5,cam:[1,3.6,19,1,3.4,-2],t:'Connectors add more.',sub:'Connect a service and its tools join the list. MCP is the standard plug that makes this work across apps.',
+  n:'Each connector you add also adds definitions to the context on every call.'},
+ {env:'where',dur:5,camIn:[0,15,25,0,0,0],cam:[0,10.5,18,0,.6,0],t:'Three places.',sub:'Your computer, the model provider’s servers, and the systems where your work lives.',
+  n:'Step back from the parts to the map. Everything so far happens across these three places.'},
+ {env:'where',dur:5,cam:[-1.5,9,17,-0.5,.8,0],t:'The harness is the hub.',sub:'It keeps the conversation, calls the model and runs the tools. What it can reach, the agent can reach.',
+  n:'This is the core node. Ask of any AI product: where is the harness running, and what is it connected to?'},
+ {env:'where',dur:5,cam:[0,9.5,18,0,1.6,0],t:'The hub can run on your machine or in the cloud.',sub:'On your machine it can touch your files. In the cloud it reaches only what you connect.',
+  n:'A desktop or terminal agent runs beside your files. A chat website runs the hub on the provider’s side, so it only sees what you upload or connect.'},
+ {env:'where',dur:4,cam:[0,7,23,0,1.6,0],t:'A model, a loop, a stack of text and some tools.',sub:'That is an agent.',
+  n:'Leave this up for questions.'}
+];
+const N=BEATS.length,TR=1.15;
+BEATS.forEach((b,i)=>{b.first=i===0||BEATS[i-1].env!==b.env;b.e=ENVS.find(e=>e.id===b.env);if(b.first&&i>0)b.dur+=TR});
+ENVS.forEach((e,j)=>{e.n=j;e.idx=BEATS.map((b,i)=>b.env===e.id?i:-1).filter(i=>i>=0)});
+const p=new Array(N).fill(0),Lg=new Array(N).fill(0);
+
+/* ---------- renderer and shared builders ---------- */
+const canvas=$('#stage');let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true})}catch(e){fail('This page needs WebGL. Open it in a current browser.');return}
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0,28,95);
+const camera=new THREE.PerspectiveCamera(40,1,.1,300);
+scene.add(new THREE.HemisphereLight(0xdfe6ff,0x1a1620,.95));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(6,12,10);scene.add(sun);
+const C=h=>new THREE.Color(h).convertSRGBToLinear();
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const KC={sys:C(css('--sys')),tools:C(css('--tools')),proj:C(css('--proj')),mem:C(css('--mem')),user:C(css('--user')),asst:C(css('--asst')),result:C(css('--result'))};
+ENVS.forEach(e=>{e.g=new THREE.Group();e.g.visible=false;scene.add(e.g);e.fogc=C(e.bg);e.labs=[]});
+const env=id=>ENVS.find(e=>e.id===id);
+const put=(m,g,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m};
+const box=(w,h,d,c,o)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial(Object.assign({color:C(c),roughness:.5,metalness:.05},o||{})));
+const edges=(w,h,d,c,op)=>new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:op??1}));
+const sc=(m,s)=>{m.visible=s>.001;if(m.visible)m.scale.setScalar(s)};
+function grid(e){const m=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(e.grid)},k:{value:e.tone==='light'?.75:.36}},
+  vertexShader:'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+  fragmentShader:`varying vec3 w;uniform vec3 c;uniform float k;float g(vec2 q,float s){vec2 r=abs(fract(q/s-.5)-.5)/fwidth(q/s);return 1.-min(min(r.x,r.y),1.);}
+   void main(){float d=length(w.xz);float a=(g(w.xz,2.)*k+g(w.xz,10.)*k)*smoothstep(64.,6.,d);gl_FragColor=vec4(c,a);}`,extensions:{derivatives:true}}));
+  m.rotation.x=-Math.PI/2;e.g.add(m)}
+ENVS.forEach(grid);
+function mono(g,x,z,w,h,ec){const G=new THREE.Group();G.add(put(box(w,h,w,'#0a0a12',{roughness:.25,metalness:.6}),G,0,h/2,0));G.add(put(edges(w+.02,h+.02,w+.02,ec),G,0,h/2,0));G.position.set(x,0,z);g.add(G);return G}
+function laptop(g,x,z,s){const G=new THREE.Group();put(box(2.4,.12,1.6,'#aab2c2'),G,0,.06,0);const scr=put(box(2.4,1.5,.08,'#1b2440',{emissive:C('#3a56d8'),emissiveIntensity:.6}),G,0,.82,-.84);scr.rotation.x=-.18;G.position.set(x,0,z);G.scale.setScalar(s||1);g.add(G);return G}
+function dline(g,c){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(geo,new THREE.LineBasicMaterial({color:c,transparent:true,opacity:0}));l.frustumCulled=false;g.add(l);
+  l.set=(a,b,o)=>{const q=geo.attributes.position;q.setXYZ(0,a[0],a[1],a[2]);q.setXYZ(1,b[0],b[1],b[2]);q.needsUpdate=true;l.material.opacity=o;l.visible=o>.01};return l}
+// a card of monospace text, drawn to a canvas and placed in the world
+const JS={bg:'#0b1020',fg:'#dfe6ff',hl:'rgba(111,128,255,.38)',bd:'#33406a'};
+function card(w,lines,o){o=Object.assign({fs:30,pad:30,cw:1280},JS,o||{});const lh=o.fs*1.55,ch=Math.ceil(lines.length*lh+o.pad*2),cv=document.createElement('canvas');cv.width=o.cw;cv.height=ch;
+  const x=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=ANISO;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*ch/o.cw),new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:false}));m.h=w*ch/o.cw;m.w=w;let key='x';
+  m.ly=i=>m.h/2-(o.pad+(i+.5)*lh)/ch*m.h;
+  m.draw=(hl,chars)=>{const k=(hl?hl.join():'-')+'|'+chars;if(k===key)return;key=k;x.clearRect(0,0,o.cw,ch);x.fillStyle=o.bg;x.fillRect(0,0,o.cw,ch);x.strokeStyle=o.bd;x.lineWidth=4;x.strokeRect(2,2,o.cw-4,ch-4);x.textBaseline='middle';let n=0;
+    lines.forEach((ln,i)=>{const t=typeof ln==='string'?ln:ln.t,on=!hl||hl.includes(i);let s=t;if(chars!=null){s=t.slice(0,Math.max(0,chars-n));n+=t.length}
+      if(hl&&on){x.fillStyle=o.hl;x.fillRect(10,o.pad+i*lh,o.cw-20,lh)}x.globalAlpha=on?1:.3;x.fillStyle=ln.c||o.fg;x.font=`${ln.b?700:500} ${ln.fs||o.fs}px "JetBrains Mono",ui-monospace,monospace`;x.fillText(s,o.pad,o.pad+i*lh+lh*.5);x.globalAlpha=1});tex.needsUpdate=true};
+  m.show=a=>{m.visible=a>.01;m.material.opacity=a};m.draw(null,null);return m}
+const KEYC='#8fa2ff',STR='#ffd28a',DIMC='#7f8bb0';
+
+/* ---------- labels pinned to points in the world ---------- */
+const labEl=$('#labels'),labs=[];
+function lab(eid,html,at,a,c){const e=document.createElement('div');e.className='lab'+(c?' c':'');e.innerHTML=(c?'':'<i></i>')+'<span></span>';const sp=e.lastChild;sp.innerHTML=typeof html==='function'?'':html;labEl.append(e);labs.push({e,sp,at,a,env:env(eid),fn:typeof html==='function'?html:null,txt:''})}
+const sw=k=>`<u style="background:var(--${k})"></u>`;
+
+/* ---------- sound, synthesised ---------- */
+let ac=null,muted=false,lastTick=0,silent=false,dir=1;const fired={};
+const wake=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()};
+function tone(f,d,type,g,f2){if(!ac||muted||ac.state!=='running')return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g||.05,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d+.03)}
+function whoosh(g,hi){if(!ac||muted||ac.state!=='running')return;const n=ac.sampleRate*.6|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime;s.buffer=b;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(260,t);f.frequency.exponentialRampToValueAtTime(hi||1800,t+.5);v.gain.value=g||.05;s.connect(f);f.connect(v);v.connect(ac.destination);s.start()}
+const tick=(f,d)=>{const now=performance.now();if(now-lastTick<50)return;lastTick=now;tone(f||330,d||.09,'triangle',.045)};
+const once=(k,c,fn)=>{if(c&&!fired[k]&&!silent&&dir>0)fn();fired[k]=c};
+
+/* ================= ROOM 1: the black box ================= */
+{const e=env('box'),g=e.g;const M=mono(g,0,0,2.3,3.5,0x8f7bff);
+ const RN=140,racks=new THREE.InstancedMesh(new THREE.BoxGeometry(2.3,3.5,2.3),new THREE.MeshStandardMaterial({color:C('#2a2550'),emissive:C('#221c4a'),emissiveIntensity:.5,roughness:.4,metalness:.3}),RN);racks.frustumCulled=false;g.add(racks);
+ const rp=[];for(let i=-7;i<=7;i++)for(let j=0;j<10;j++){if(i===0&&j===0)continue;if(rp.length<RN)rp.push([i*4.6,-j*5.2])}const d=new THREE.Object3D();
+ const chips=[],outs=[];for(let i=0;i<9;i++)chips.push(put(box(.24,.24,.24,css('--user')),g,0,0,0));for(let i=0;i<11;i++)outs.push(put(box(.24,.24,.24,'#ffffff',{emissive:C('#8f7bff'),emissiveIntensity:.4}),g,0,0,0));
+ const q=put(card(3.6,['What’s the tallest','building in LA?'],{cw:720,fs:38,bg:'#1a1028',bd:'#5b468f'}),g,-5,3.4,0);
+ const ANS=['The Wilshire Grand','Center, 1,100 feet.'],a=put(card(3.6,ANS,{cw:720,fs:38,bg:'#1a1028',bd:'#5b468f'}),g,5,3.4,0);
+ lab('box','the model',()=>[0,4.1,0],()=>win(Lg[0],.3,.7)*(1-win(Lg[2],0,.4)),1);
+ lab('box','tokens in',()=>[-5.6,1.2,0],()=>win(Lg[1],.05,.2)*(1-win(Lg[2],0,.3)),1);
+ lab('box','text out',()=>[4.4,1.2,0],()=>win(Lg[1],.5,.65)*(1-win(Lg[2],0,.3)),1);
+ lab('box','the provider’s servers',()=>[-9.2,4.4,-10.4],()=>win(Lg[2],.5,.9),1);
+ e.upd=(L,t)=>{const l1=L(1),l2=L(2);M.children[1].material.opacity=.6+.4*Math.sin(t*2.2)*.5+.2;
+  chips.forEach((c,i)=>{const s=win(l1,.05+i*.035,.3+i*.035);c.position.set(lerp(-6.6+i*.42,-1.2,s),lerp(1.9,1.9,s)+Math.sin(Math.PI*s)*.5,0);c.rotation.y=s*3;sc(c,win(l1,0,.06)*(1-win(s,.85,1)));once('ci'+i,s>.9,()=>tick(520+i*20,.06))});
+  outs.forEach((c,i)=>{const s=win(l1,.46+i*.04,.6+i*.04);c.position.set(lerp(1.2,2.4+i*.42,s),1.9+Math.sin(Math.PI*s)*.4,0);sc(c,win(s,0,.25));once('co'+i,s>.05,()=>tick(700+i*25,.07))});
+  q.show(win(l1,0,.12));a.show(win(l1,.44,.5));a.draw(null,Math.floor(win(l1,.46,.96)*(ANS[0].length+ANS[1].length)));
+  const r=win(l2,.05,.7);racks.visible=r>0;if(racks.visible){rp.forEach((v,i)=>{const s=clamp(r*1.6-Math.hypot(v[0],v[1])/60);d.position.set(v[0],1.75*s,v[1]);d.scale.set(1,Math.max(.001,s),1);d.updateMatrix();racks.setMatrixAt(i,d.matrix)});racks.instanceMatrix.needsUpdate=true}
+  once('racks',l2>.1,()=>tone(70,1.2,'sine',.12,45))}}
+
+/* ================= ROOM 2: the API call ================= */
+{const e=env('call'),g=e.g;laptop(g,-7.4,0,1);mono(g,7.4,0,1.7,3.8,0x4f7fd8);mono(g,9.8,-2.6,1.7,3.8,0x4f7fd8);mono(g,5.2,-2.8,1.7,3.8,0x4f7fd8);
+ const A=[-6.2,.7,0],B=[6.5,1.9,0],wire=dline(g,0x7fa8ff);const pk=put(box(.5,.34,.5,'#ffffff',{emissive:C('#7fa8ff'),emissiveIntensity:.9}),g,0,0,0);
+ const REQ=[{t:'POST api.openai.com/v1/chat/completions',c:DIMC},'{',{t:'  "model": "gpt-5",'},{t:'  "messages": [',c:KEYC},'    { "role": "system",','      "content": "You are a helpful assistant." },','    { "role": "user",',{t:'      "content": "What’s the tallest building in LA?" }',c:STR},{t:'  ],',c:KEYC},'  "reasoning_effort": "low",','  "max_completion_tokens": 300','}'];
+ const RES=['{','  "model": "gpt-5",','  "choices": [{','    "message": {','      "role": "assistant",',{t:'      "content": "The Wilshire Grand Center, at 1,100 feet."',c:STR},'    },','    "finish_reason": "stop"','  }],','  "usage": {','    "prompt_tokens": 27,','    "completion_tokens": 14','  }','}'];
+ const R=card(5.4,REQ),S=card(5.4,RES);g.add(R,S);
+ const rl=(i)=>()=>[R.position.x+R.w/2+.05,R.position.y+R.ly(i),R.position.z],sl=(i)=>()=>[S.position.x+S.w/2+.05,S.position.y+S.ly(i),S.position.z];
+ const i4=e.idx[1],i5=e.idx[2],i6=e.idx[3];const seg=(i,a,b)=>()=>win(Lg[i],a,a+.05)*(1-win(Lg[i],b,b+.04));
+ lab('call','which model',rl(2),seg(i4,.18,.36));lab('call','the instructions',rl(5),seg(i4,.4,.57));lab('call','your message',rl(7),seg(i4,.61,.78));lab('call','settings',rl(9.5),()=>win(Lg[i4],.82,.87)*(1-win(Lg[i5],0,.05)));
+ lab('call','the reply',sl(5),seg(i5,.56,.68));lab('call','why it stopped',sl(7),seg(i5,.72,.83));lab('call','what it cost',sl(10.5),()=>win(Lg[i5],.87,.92)*(1-win(Lg[i6],0,.05)));
+ lab('call','context',()=>[R.position.x-R.w/2,R.position.y+R.h/2+.3,R.position.z],()=>win(Lg[i6],.3,.6),1);
+ lab('call','your computer',()=>[-7.4,2.3,0],()=>win(Lg[e.idx[0]],.1,.3)*(1-win(Lg[i4],0,.3)),1);lab('call','ChatGPT’s servers',()=>[7.4,4.5,0],()=>win(Lg[e.idx[0]],.1,.3)*(1-win(Lg[i4],0,.3)),1);
+ const along=(s,o)=>[lerp(A[0],B[0],s),lerp(A[1],B[1],s)+Math.sin(Math.PI*s)*1.2,o||0];
+ e.upd=(L)=>{const l0=L(0),l1=L(1),l2=L(2),l3=L(3);wire.set(A,B,.5);
+  const go=win(l0,.12,.5),bk=win(l0,.55,.92),s=go-bk,pp=along(s);pk.position.set(pp[0],pp[1],0);sc(pk,l0>.1&&l0<.94?1:0);once('pk1',l0>.12,()=>whoosh(.05));once('pk2',l0>.55,()=>whoosh(.05,900));
+  // request card: appears, is read, then flies down the wire
+  const fly=win(l2,.02,.32),rp=along(fly,2*(1-fly)),back=win(l3,0,.6);
+  R.position.set(lerp(lerp(-2.6,rp[0],fly),-2.6,back),lerp(lerp(3.5,rp[1],fly),3.4,back),lerp(lerp(2,rp[2],fly),1,back));R.scale.setScalar(lerp(lerp(1,.08,fly),.92,back));R.show(win(l1,0,.12)*(fly<.98||back>0?1:0));
+  R.draw(l3>.3?[3,4,5,6,7,8]:l1<.18?null:l1<.38?[2]:l1<.6?[4,5]:l1<.8?[6,7]:l1<1?[9,10]:null,null);once('rq',l1>.05,()=>tick(440,.12));once('rqfly',l2>.03,()=>whoosh(.06));
+  const sb=win(l2,.34,.56),sp=along(1-sb,2*sb);S.position.set(lerp(sp[0],lerp(2.6,3.8,back),sb),lerp(sp[1],lerp(3.5,3.4,back),sb),lerp(sp[2],lerp(2,1,back),sb));S.scale.setScalar(lerp(.08,lerp(1,.92,back),sb));S.show(l2>.34?1:0);
+  S.draw(l3>.05?null:l2<.56?null:l2<.7?[5]:l2<.85?[7]:[10,11],null);once('rs',l2>.36,()=>whoosh(.06,900));once('rs2',l2>.56,()=>tone(660,.4,'sine',.05))}}
+
+/* ================= ROOM 3: messages and context ================= */
+{const e=env('context'),g=e.g;const MODEL=[6.2,2.2,0];mono(g,MODEL[0],0,1.8,3,0x30343c);
+ const MSG=[['user','I’m planning a trip to Japan.'],['asst','Lovely. When are you going?'],['user','Next April, for two weeks.'],['asst','April is cherry blossom season.'],['user','What about the food?'],['asst','In Japan in April, try sakura mochi.']];
+ const X=-2.2,Y0=6.3,DY=.64;const cards=MSG.map(([r,t],i)=>put(card(4.6,[(r==='user'?'You   ':'Model ')+t],r==='user'?{cw:1000,fs:34,pad:22,bg:'#ff6a57',fg:'#ffffff',bd:'#d94e3d'}:{cw:1000,fs:34,pad:22,bg:'#ffffff',fg:'#1a1e28',bd:'#aab2bd'}),g,X+(r==='user'?-.25:.25),Y0-i*DY,0));
+ const extra=[];for(let i=0;i<4;i++)extra.push(put(card(4.6,[i%2?'Model …':'You   …'],i%2?{cw:1000,fs:34,pad:22,bg:'#ffffff',fg:'#8a93a0',bd:'#aab2bd'}:{cw:1000,fs:34,pad:22,bg:'#ff8f80',fg:'#ffffff',bd:'#d94e3d'}),g,X+(i%2?.25:-.25),Y0-(6+i)*DY,0));
+ const bundle=put(new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:C('#ff6a57'),transparent:true,opacity:.55})),g,0,0,0);
+ const frame=put(edges(5.8,DY*10+.5,.6,0x12151d),g,X,Y0-4.5*DY,0);
+ // turns: [beat, start, end, cards sent]
+ const turns=[[0,.1,.9,1],[1,.04,.46,3],[1,.52,.96,5]];
+ turns.forEach(([b,a,z,n])=>lab('context',`sent: ${n} message${n>1?'s':''}`,()=>[MODEL[0],3.7,0],()=>{const l=Lg[e.idx[b]],s=(l-a)/(z-a);return win(s,.2,.3)*(1-win(s,.85,1))},1));
+ lab('context','the model',()=>[MODEL[0],-.5+.01,0],()=>0,1);
+ lab('context','context window',()=>[X-2.9,Y0+.75,0],()=>win(Lg[e.idx[2]],.1,.35),1);
+ e.upd=(L)=>{let bs=0,bx=X,by=0,bh=.1;
+  turns.forEach(([b,a,z,n],k)=>{const s=clamp((L(b)-a)/(z-a)),ui=k*2;cards[ui].show(win(s,0,.14));cards[ui+1].show(win(s,.72,.9));cards[ui+1].position.x=lerp(MODEL[0]-1,X+.25,win(s,.72,.92));
+   once('u'+k,s>.02,()=>tick(523,.1));once('b'+k,s>.2,()=>whoosh(.05));once('r'+k,s>.72,()=>tick(392,.14));
+   if(s>.18&&s<.7){const f=win(s,.2,.62);bs=Math.sin(Math.PI*clamp((s-.18)/.52))>.02?1:0;bh=n*DY;bx=lerp(X,MODEL[0],f);by=lerp(Y0-(n-1)*DY/2,MODEL[1],f)+Math.sin(Math.PI*f)*.8;bundle.scale.set(lerp(4.8,.5,f),lerp(bh,.5,f),.3);bundle.material.opacity=.5*(1-win(f,.9,1))}});
+  bundle.visible=bs>0;bundle.position.set(bx,by,.3);
+  const l2=L(2),fs=win(l2,.05,.3);frame.visible=fs>0;frame.scale.set(1,Math.max(.001,fs),1);frame.material.color.set(l2>.92?0xd0281c:0x12151d);
+  extra.forEach((c,i)=>{c.show(win(l2,.4+i*.12,.5+i*.12));once('x'+i,l2>.4+i*.12,()=>tick(300+i*30,.08))});once('lim',l2>.92,()=>tone(110,.5,'sine',.12,60))}}
+
+/* ================= ROOM 4: the agent loop ================= */
+{const e=env('loop'),g=e.g;mono(g,-6.6,0,1.8,3.2,0x2f9f93);laptop(g,0,-1.9,1);const tool=put(box(1.3,1.3,1.3,css('--result')),g,6.6,.9,0);put(edges(1.9,1.9,1.9,0x6f80ff),g,6.6,.95,0);
+ const P=u=>[5.2*Math.sin(u),.25,1.9*Math.sin(2*u)];const pts=[];for(let i=0;i<=160;i++){const v=P(i/160*Math.PI*2);pts.push(new THREE.Vector3(v[0],.08,v[2]))}
+ const track=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x2f9f93,transparent:true,opacity:.8}));g.add(track);
+ const pk=put(new THREE.Mesh(new THREE.SphereGeometry(.28,20,14),new THREE.MeshStandardMaterial({color:0xffffff,emissive:C('#7ff0e2'),emissiveIntensity:1})),g,0,0,0);
+ const TC=put(card(5,['{','  "finish_reason": "tool_calls",','  "message": {','    "tool_calls": [{','      "function": {',{t:'        "name": "read_calendar",',c:STR},{t:'        "arguments": "{ \\"date\\": \\"today\\" }"',c:STR},'      }','    }]','  }','}']),g,-2.6,4.3,.5);
+ const TRc=put(card(4.6,['{ "role": "tool",','  "content":',{t:'    "09:00 Team standup',c:STR},{t:'     13:00 Lunch with Sarah',c:STR},{t:'     15:30 Project review" }',c:STR}],{cw:1000}),g,2.9,4,.5);
+ const FA=put(card(5.4,['{','  "finish_reason": "stop",','  "message": {',{t:'    "content": "You have three things today:',c:STR},{t:'      standup at 9, lunch with Sarah at 1,',c:STR},{t:'      and a project review at 3:30."',c:STR},'  }','}']),g,0,4.5,.5);
+ const i0=e.idx[0],i1=e.idx[1],i2=e.idx[2],i3=e.idx[3];const off=()=>1-win(Lg[i2],0,.2)*(1-win(Lg[i3],0,.2));
+ lab('loop','the model',()=>[-6.6,3.8,0],()=>win(Lg[i0],0,.2),1);lab('loop','the harness <em>your side</em>',()=>[0,2.3,-1.9],()=>win(Lg[i1],0,.2),1);lab('loop','a tool',()=>[6.6,2.5,0],()=>win(Lg[i1],.1,.3),1);
+ lab('loop','a request, not an answer',()=>[TC.position.x+2.55,TC.position.y+TC.ly(1),.5],()=>win(Lg[i0],.35,.5)*(1-win(Lg[i1],0,.2)));
+ lab('loop','which tool, with what',()=>[TC.position.x+2.55,TC.position.y+TC.ly(5.5),.5],()=>win(Lg[i0],.65,.8)*(1-win(Lg[i1],0,.2)));
+ [1,2,3].forEach(k=>lab('loop','lap '+k,()=>[0,.6,2.6],()=>{const l=Lg[i2]*3-(k-1);return Lg[i2]>0&&Lg[i2]<1?win(l,0,.1)*(1-win(l,.9,1)):0},1));
+ lab('loop','done',()=>[FA.position.x+2.75,FA.position.y+FA.ly(1),.5],()=>win(Lg[i3],.4,.6));
+ e.upd=(L,t)=>{const l0=L(0),l1=L(1),l2=L(2),l3=L(3),PI=Math.PI;
+  const u=1.5*PI+.5*PI*win(l0,.5,.95)+PI*E(l1)+6*PI*l2+(l3>0?.5*PI*win(l3,0,.35)+.5*PI*win(l3,.4,.75):0),v=P(u);pk.position.set(v[0],v[1]+.25,v[2]);pk.scale.setScalar(1+.15*Math.sin(t*6));
+  tool.rotation.y=t*.4;tool.scale.setScalar(1+.18*win(l1,.4,.5)*(1-win(l1,.55,.7)));
+  TC.show(win(l0,.15,.3)*(1-win(l2,0,.15)));TC.draw(l0<.35?null:l0<.65?[1]:[5,6],null);TRc.show(win(l1,.5,.65)*(1-win(l2,0,.15)));FA.show(win(l3,.35,.5));FA.draw(l3<.4?null:[1],null);
+  once('tc',l0>.15,()=>tick(392,.15));once('tr',l1>.5,()=>tone(294,.3,'sine',.06));for(let k=0;k<12;k++)once('lap'+k,l2>k/12+.01,()=>tick(k%2?294:392,.1));once('fa',l3>.36,()=>{tone(523,.4,'sine',.05);setTimeout(()=>tone(784,.6,'sine',.04),140)})}}
+
+/* ================= ROOM 5: memory ================= */
+let towerPct=0;
+{const e=env('memory'),g=e.g;const H=10,W=2.4,MOD=[7,3.7,0],TL=[7,.8,3],TRAY=[-7,.2,0];mono(g,7,0,1.8,3.4,0x8f7bff);put(box(.9,.9,.9,css('--result')),g,TL[0],.5,TL[2]);
+ let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const S=[];const mk=(k,h,b,t0,t1,src,x)=>{const s=Object.assign({k,h,b,t0,t1,src,pa:0,y:0},x||{});S.push(s);return s};
+ mk('sys',.5,-1);mk('tools',.7,-1);mk('proj',.45,-1);mk('user',.15,-1,0,0,'',{compact:1});
+ {const w=[];for(let i=0;i<10;i++)w.push(.4+rnd());const ws=w.reduce((a,b)=>a+b,0),room=H*.99-1.8-1;for(let i=0;i<10;i++){const t=.04+i*.094;mk('asst',.1,0,t,t+.04,'model',{lap:i,compact:i<8});mk('result',room*w[i]/ws,0,t+.045,t+.09,'tool',{lap:i,compact:i<8})}}
+ const sSum=S[12];mk('asst',.1,2,0,.14,'model');S.forEach(s=>s.die=1);
+ mk('sys',.5,3,0,.2,'top');mk('tools',.7,3,.1,.3,'top');mk('proj',.45,3,.2,.4,'top');const sMem=mk('mem',.25,3,.45,.75,'tray');mk('user',.15,3,.8,1,'left');
+ const slabs=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({roughness:.5}),S.length);slabs.frustumCulled=false;g.add(slabs);const d=new THREE.Object3D(),tc=new THREE.Color(),SUMC=C('#b9b3d6');
+ S.forEach((s,i)=>{d.scale.set(0,0,0);d.updateMatrix();slabs.setMatrixAt(i,d.matrix);slabs.setColorAt(i,KC.sys)});
+ const frame=put(edges(W+.35,H,W+.35,0x8e97ab,.8),g,0,H/2,0),FRc=new THREE.Color('#8e97ab'),WARN=new THREE.Color(css('--warn'));
+ const tray=new THREE.Group();tray.position.set(TRAY[0],0,0);put(box(3,.1,2.4,'#1a2236'),tray,0,.05,0);put(edges(3,.1,2.4,0xe56fc4),tray,0,.05,0);g.add(tray);
+ const file=put(box(1.9,.16,1.3,css('--mem'),{emissive:KC.mem,emissiveIntensity:.3}),g,0,0,0);
+ const DN=300,db=[],dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(DN*3),3));for(let i=0;i<DN;i++){const a=rnd()*6.283;db.push([(rnd()-.5)*W,2+rnd()*7,(rnd()-.5)*W,Math.cos(a)*(.6+rnd()*2.6),Math.sin(a)*(.6+rnd()*2.6),rnd()*.35])}
+ const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0x8f9cff,size:.11,transparent:true,opacity:0,depthWrite:false}));dust.frustumCulled=false;g.add(dust);
+ const SRC={top:Y=>[0,Y+7,0],left:Y=>[-9,Y+1.5,0],model:()=>MOD,tool:()=>TL,tray:()=>[TRAY[0],.45,0]};const I=e.idx;
+ lab('memory',()=>`window ${towerPct}% full`,()=>[-1.3,H+.55,0],()=>1,1);
+ lab('memory','summary',()=>[W/2+.05,sSum.y,0],()=>win(Lg[I[1]],.72,.95)*(1-win(Lg[I[2]],.5,.7)));
+ lab('memory',sw('mem')+'memory.md <em>on disk</em>',()=>[TRAY[0]+1.6,.45,0],()=>win(Lg[I[2]],.4,.55));
+ lab('memory',sw('mem')+'the note, loaded',()=>[W/2+.05,sMem.y,0],()=>win(Lg[I[3]],.75,1));
+ e.upd=(L)=>{const l=[L(0),L(1),L(2),L(3)],cf=win(l[1],.15,.7),die=win(l[2],.6,.95);let y=0;
+  S.forEach((s,n)=>{const a=s.b<0?1:(l[s.b]<=s.t0?0:win(l[s.b],s.t0,s.t1));let f=1;if(s.compact)f=lerp(1,.1,cf);if(s.die!=null)f*=1-die;const hh=s.h*f;s.y=y+hh*a*.5;y+=hh*a;
+   if(a<=0||f<.003){d.scale.set(0,0,0);d.position.set(0,-5,0);d.rotation.set(0,0,0);d.updateMatrix();slabs.setMatrixAt(n,d.matrix);s.pa=a;return}
+   const src=s.b<0?[0,s.y,0]:SRC[s.src](s.y),arc=Math.sin(Math.PI*a)*(s.src==='top'?0:1.3);d.position.set(lerp(src[0],0,a),lerp(src[1],s.y,a)+arc,lerp(src[2],0,a));const sx=W*lerp(.3,1,a);d.scale.set(sx,Math.max(.012,Math.max(hh*.82,hh-.03)),sx);d.rotation.set(0,(1-a)*1.2,0);d.updateMatrix();slabs.setMatrixAt(n,d.matrix);
+   tc.copy(KC[s.k]);if(s.compact&&cf>0)tc.lerp(SUMC,cf);slabs.setColorAt(n,tc);if(!silent&&dir>0&&s.pa===0&&a>0&&s.b>=0)tick(s.k==='result'?294:s.k==='mem'?659:392,.1);s.pa=a});
+  slabs.instanceMatrix.needsUpdate=true;slabs.instanceColor.needsUpdate=true;towerPct=Math.round(y/H*100);frame.material.color.copy(FRc).lerp(WARN,win(y/H,.82,.98));
+  const tr=win(l[2],0,.15);sc(tray,tr);const fa=win(l[2],.15,.5);file.visible=fa>0;file.position.set(lerp(0,TRAY[0],fa),lerp(y,.2,fa)+Math.sin(Math.PI*fa)*2.2,0);file.rotation.y=(1-fa)*2;file.scale.setScalar(lerp(.3,1,fa));
+  const dt=clamp((l[1]-.15)/.85),dp=dg.attributes.position;dust.material.opacity=l[1]>0&&l[1]<1?Math.sin(Math.PI*dt)*.9:0;if(dust.material.opacity>0){for(let i=0;i<DN;i++){const b=db[i],k=clamp((dt-b[5])/(1-b[5]));dp.setXYZ(i,b[0]+b[3]*k,Math.max(.05,b[1]-9*k*k),b[2]+b[4]*k)}dp.needsUpdate=true}
+  once('thud',l[1]>.2,()=>tone(95,.7,'sine',.16,38));once('end',l[2]>.6,()=>tone(180,.9,'sine',.08,60));once('chime',l[3]>.72,()=>{tone(659,.5,'sine',.05);setTimeout(()=>tone(988,.7,'sine',.04),140)})}}
+
+/* ================= ROOM 6: tools ================= */
+{const e=env('tools'),g=e.g;const TB={bg:'#241708',fg:'#ffe9c4',hl:'rgba(240,179,65,.35)',bd:'#7a5a22'};
+ const DEF=put(card(5.2,['{',{t:'  "name": "read_calendar",',c:'#ffd28a'},'  "description": "List the user’s events for a date.",','  "parameters": {','    "date": { "type": "string" }','  }','}'],TB),g,0,3.2,1);
+ const tile=(n,dsc)=>card(3.4,[{t:n,b:1,c:'#ffd28a'},{t:dsc,fs:26,c:'#d9c3a0'}],Object.assign({cw:640,fs:34,pad:24},TB));
+ const GEN=[['read_file','Read a file from disk'],['write_file','Create or change a file'],['run_command','Run a shell command'],['web_search','Search the web']],PUR=[['read_calendar','List events for a date'],['find_provider','Look up a doctor by name'],['send_email','Send a message'],['get_account','Fetch a CRM account']],MCP=[['notion.search','Search your workspace'],['gmail.create_draft','Draft an email'],['linear.save_issue','Create or update an issue']];
+ const wall=[];GEN.forEach((v,i)=>wall.push([tile(...v),-7.6+(i%2)*3.7,4.9-(i>>1)*1.7,i*.08]));PUR.forEach((v,i)=>wall.push([tile(...v),.6+(i%2)*3.7,4.9-(i>>1)*1.7,.3+i*.08]));wall.forEach(w=>g.add(w[0]));
+ const mcp=MCP.map((v,i)=>put(tile(...v),g,9,4.9-i*1.7,-2));const cable=dline(g,0xf0b341);const plug=put(box(.5,.5,.5,css('--sys')),g,9,.25,-2);
+ const I=e.idx,dl=i=>()=>[DEF.position.x+2.65*DEF.scale.x,DEF.position.y+DEF.ly(i),DEF.position.z],seg=(a,b)=>()=>win(Lg[I[0]],a,a+.05)*(1-win(Lg[I[0]],b,b+.04));
+ lab('tools','what it is called',dl(1),seg(.2,.42));lab('tools','how the model decides to use it',dl(2),seg(.47,.72));lab('tools','what it must pass in',dl(4),()=>win(Lg[I[0]],.77,.82)*(1-win(Lg[I[1]],0,.08)));
+ lab('tools','general',()=>[-5.75,6.05,-2],()=>win(Lg[I[1]],.2,.4),1);lab('tools','purpose-built',()=>[2.45,6.05,-2],()=>win(Lg[I[1]],.45,.65),1);lab('tools','from connectors',()=>[9,6.05,-2],()=>win(Lg[I[2]],.4,.6),1);
+ e.upd=(L)=>{const l0=L(0),l1=L(1),l2=L(2),sh=win(l1,0,.3);DEF.position.set(lerp(0,.6,sh),lerp(3.2,4.9,sh),lerp(1,-2,sh));DEF.scale.setScalar(lerp(1,.6,sh));DEF.show(win(l0,0,.12)*(1-win(l1,.25,.35)));DEF.draw(l0<.2?null:l0<.46?[1]:l0<.76?[2]:l0<1?[3,4,5]:null,null);
+  wall.forEach((w,i)=>{const a=win(l1,.15+w[3],.3+w[3]);w[0].position.set(w[1],w[2]+(1-a)*.6,-2);w[0].show(a);once('w'+i,a>.05,()=>tick(260+i*24,.08))});
+  mcp.forEach((m,i)=>{const a=win(l2,.25+i*.12,.5+i*.12);m.position.x=lerp(18,9,a);m.show(a);once('m'+i,a>.5,()=>tick(520+i*60,.1))});const c=win(l2,.05,.3);cable.set([9,.5,-2.05],[9,lerp(.5,5.5,c),-2.05],c);sc(plug,win(l2,0,.15));once('plug',l2>.05,()=>tone(140,.3,'square',.04))}}
+
+/* ================= ROOM 7: where it runs ================= */
+{const e=env('where'),g=e.g;const PL=(x,z,w,d)=>put(box(w,.2,d,'#ffffff',{roughness:.9}),g,x,.1,z);
+ PL(-6.5,2,5,4);PL(0,-5.5,6,4);PL(6.5,2,5,4);laptop(g,-6.5,2.4,1);const files=put(box(.8,.8,.8,css('--proj')),g,-8.2,.6,1.2);
+ [-1.9,0,1.9].forEach(x=>mono(g,x,-5.5,1.2,2.6,0x30343c));[[5.4,1.6,'--user'],[6.6,2.6,'--result'],[7.7,1.4,'--sys']].forEach(([x,z,c])=>put(box(.9,.9,.9,css(c)),g,x,.65,z));
+ const cloud=put(box(3.4,.2,2.4,'#ffffff',{roughness:.9}),g,0,3,5);put(edges(3.4,.2,2.4,0x12151d),cloud,0,0,0);
+ const hub=put(new THREE.Mesh(new THREE.SphereGeometry(.42,24,16),new THREE.MeshStandardMaterial({color:C('#ff6a57'),emissive:C('#ff6a57'),emissiveIntensity:.5})),g,0,0,0);
+ const l1=dline(g,0x12151d),l2=dline(g,0x12151d),l3=dline(g,0x4b8a1e),I=e.idx,hp=[0,0,0];
+ lab('where','your computer',()=>[-6.5,.3,4.6],()=>win(Lg[I[0]],.1,.3),1);lab('where','the model provider',()=>[-1.6,3.5,-5.5],()=>win(Lg[I[0]],.3,.5),1);lab('where','your systems <em>email, files, CRM</em>',()=>[5,.3,4.6],()=>win(Lg[I[0]],.5,.7),1);
+ lab('where','the harness',()=>[hp[0]+.5,hp[1],hp[2]],()=>win(Lg[I[1]],.1,.3));lab('where','your files',()=>[-8.9,1.5,1.2],()=>win(Lg[I[1]],.7,.9),1);lab('where','the cloud',()=>[-2.4,3,5],()=>win(Lg[I[2]],.15,.35),1);
+ const to=(a,b,s)=>[lerp(a[0],b[0],s),lerp(a[1],b[1],s),lerp(a[2],b[2],s)];
+ e.upd=(L,t)=>{const a=L(1),b=L(2),m=E(win(b,.2,.8));hp[0]=lerp(-6.5,0,m);hp[1]=lerp(1.9,3.7,m)+Math.sin(Math.PI*m)*1.2;hp[2]=lerp(2.4,5,m);hub.position.set(hp[0],hp[1],hp[2]);sc(hub,win(a,.05,.25)*(1+.08*Math.sin(t*4)));
+  const s1=win(a,.3,.6),s2=win(a,.5,.8),s3=win(a,.7,.95);l1.set(hp,to(hp,[0,2.7,-5.5],s1),s1*.9);l2.set(hp,to(hp,[6.6,1.2,2.2],s2),s2*.9);l3.set(hp,to(hp,[-8.2,1,1.2],s3),s3*(1-win(b,.2,.6)));
+  files.material.emissive=files.material.color;files.material.emissiveIntensity=.5*s3*(1-win(b,.2,.6));sc(cloud,win(b,0,.25));once('hub',a>.06,()=>tone(440,.4,'sine',.06));once('mv',b>.2,()=>whoosh(.06))}}
+
+/* ---------- the wipe that carries you between rooms ---------- */
+const ovS=new THREE.Scene(),ovC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const ovM=new THREE.ShaderMaterial({transparent:true,depthTest:false,uniforms:{ph:{value:0},mode:{value:0},asp:{value:1},col:{value:new THREE.Color()}},
+ vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 v;uniform float ph,asp;uniform int mode;uniform vec3 col;
+  float pat(vec2 u){ if(mode==0) return length((u-.5)*vec2(asp,1.))/length(vec2(asp,1.)*.5);
+   if(mode==1) return (u.x+u.y*.35)/1.35;
+   if(mode==2) return fract(u.y*7.)*.55+u.x*.45;
+   if(mode==3){vec2 c=floor(u*vec2(16.,9.));return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453)*.6+(1.-u.y)*.4;}
+   return (floor(u.x*9.)/9.)*.6+ (mod(floor(u.x*9.),2.)<.5?u.y:1.-u.y)*.4; }
+  void main(){float q=pat(v);float a=ph<.5?step(q,ph*2.04):step(ph*2.04-1.04,q);gl_FragColor=vec4(col,a);}`});
+ovS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),ovM));
+
+/* ---------- state, camera, labels ---------- */
+let cur=0,auto=false,hold=0,time=0,shown=null;
+const cp=new THREE.Vector3(),cl=new THREE.Vector3(),v1=new THREE.Vector3(),v2=new THREE.Vector3();
+function cam(e){const b0=BEATS[e.idx[0]],s=b0.camIn||b0.cam;cp.set(s[0],s[1],s[2]);cl.set(s[3],s[4],s[5]);
+  e.idx.forEach((i,k)=>{const c=BEATS[i].cam,l=Lg[i];if(l<=0&&k>0)return;const q=k?E(l/.8):E(Math.max(l,p[i])*.999+.001);cp.lerp(v1.set(c[0],c[1],c[2]),q);cl.lerp(v2.set(c[3],c[4],c[5]),q)});
+  const k=clamp(1.55/camera.aspect,1,2.7);cp.sub(cl).multiplyScalar(k).add(cl);if(!reduce){cp.x+=Math.sin(time*.23)*.3;cp.y+=Math.cos(time*.19)*.14}camera.position.copy(cp);camera.lookAt(cl)}
+function labels(e,fade){const w=innerWidth,h=innerHeight;for(const L of labs){const a=L.env===e?L.a()*fade:0;if(a<=.01){if(L.on){L.e.style.opacity=0;L.on=0}continue}
+  if(L.fn){const t=L.fn();if(t!==L.txt){L.txt=t;L.sp.textContent=t}}const at=L.at();v1.set(at[0],at[1],at[2]).project(camera);if(v1.z>1){L.e.style.opacity=0;L.on=0;continue}
+  L.e.style.opacity=a;L.e.style.transform=`translate(${((v1.x*.5+.5)*w).toFixed(1)}px,${((-v1.y*.5+.5)*h).toFixed(1)}px) translateY(-50%)`;L.on=1}}
+
+/* ---------- interface ---------- */
+const cap=$('#cap'),capT=$('#capT'),capS=$('#capS');let capShown=-1,capTimer=0,notesEl=null,listEl=null,helpEl=null,toastEl=null;
+$('#stepT').textContent=String(N).padStart(2,'0');
+function paint(){const b=BEATS[cur];capT.textContent=b.t;capS.textContent=b.sub;capS.hidden=!b.sub;
+  $('#where').innerHTML=`<b>${String(b.e.n+1).padStart(2,'0')}</b> / ${String(ENVS.length).padStart(2,'0')} &nbsp;${b.e.name}`;$('#stepN').textContent=String(cur+1).padStart(2,'0');$('#fill').style.width=((cur+1)/N*100)+'%';
+  if(notesEl){notesEl.innerHTML='<small></small><p></p>';notesEl.firstChild.textContent=`Speaker notes · step ${cur+1} of ${N}`;notesEl.lastChild.textContent=b.n}
+  const k=cur-b.e.idx[0];try{history.replaceState(null,'','#'+b.env+(k?'-'+(k+1):''))}catch(e){}}
+function caption(){if(capShown===cur)return;capShown=cur;clearTimeout(capTimer);if(reduce){paint();return}cap.classList.add('out');capTimer=setTimeout(()=>{paint();cap.classList.remove('out')},BEATS[cur].first&&dir>0&&cur>0?620:260)}
+function toast(t){if(toastEl)toastEl.remove();toastEl=document.createElement('div');toastEl.className='toast';toastEl.textContent=t;document.body.append(toastEl);const e=toastEl;setTimeout(()=>e.style.opacity=0,1400);setTimeout(()=>e.remove(),1900)}
+function advance(){wake();hold=0;if(cur>=N-1){toast('That is the end. Press ← to go back.');return}if(p[cur]<1){for(let j=0;j<=cur;j++)p[j]=1}cur++;dir=1;whoosh(BEATS[cur].first?.09:.04,BEATS[cur].first?2600:1800);caption()}
+function back(){wake();hold=0;if(cur<=0)return;cur--;dir=-1;caption()}
+function jump(i){cur=clamp(i,0,N-1);for(let j=0;j<N;j++)p[j]=j<cur?1:0;if(BEATS[cur].first&&cur>0)p[cur]=TR/BEATS[cur].dur;dir=1;silent=true;hold=0;caption()}
+const closeList=()=>{if(listEl){listEl.remove();listEl=null}};
+function scenes(){if(listEl){closeList();return}listEl=document.createElement('div');listEl.className='panel list';
+  ENVS.forEach((e,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span>${e.name}`;b.setAttribute('aria-current',BEATS[cur].e===e);b.onclick=()=>{closeList();jump(e.idx[0])};listEl.append(b)});
+  document.body.append(listEl);(listEl.querySelector('[aria-current=true]')||listEl.firstChild).focus()}
+function notes(){if(notesEl){notesEl.remove();notesEl=null}else{notesEl=document.createElement('div');notesEl.className='panel notes';document.body.append(notesEl);paint()}$('#bNotes').setAttribute('aria-pressed',!!notesEl);$('#ui').style.paddingBottom=notesEl?'150px':''}
+function help(){if(helpEl){helpEl.remove();helpEl=null;return}helpEl=document.createElement('div');helpEl.className='panel help';
+  helpEl.innerHTML=[['Next','→, space or click'],['Back','←'],['Scenes','O'],['Speaker notes','N'],['Play by itself','A'],['Sound on or off','M'],['Full screen','F']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');document.body.append(helpEl)}
+function sound(){muted=!muted;$('#bSound').setAttribute('aria-pressed',!muted);toast(muted?'Sound off':'Sound on')}
+$('#bNext').onclick=advance;$('#bBack').onclick=back;$('#bScenes').onclick=scenes;$('#bNotes').onclick=notes;$('#bHelp').onclick=help;$('#bSound').onclick=()=>{wake();sound()};
+canvas.addEventListener('click',advance);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(listEl&&k!=='Escape'&&k!=='o'&&k!=='O')return;
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(k)||(k==='Enter'&&document.activeElement.tagName!=='BUTTON')){e.preventDefault();if(!e.repeat)advance()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();if(!e.repeat)back()}
+  else if(k==='Home')jump(0);else if(k==='End')jump(N-1);else if(k==='n'||k==='N')notes();else if(k==='o'||k==='O')scenes();else if(k==='?'||k==='h'||k==='H')help();
+  else if(k==='m'||k==='M'){wake();sound()}else if(k==='a'||k==='A'){auto=!auto;hold=0;toast(auto?'Playing by itself':'Manual')}
+  else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}}
+  else if(k==='Escape'){closeList();if(helpEl)help()}});
+function fromHash(){const m=/^#([a-z]+)(?:-(\d+))?$/.exec(location.hash||'');if(!m)return false;const e=env(m[1]);if(!e)return false;const t=e.idx[Math.min(e.idx.length-1,m[2]?+m[2]-1:0)];if(t!==cur)jump(t);return true}
+addEventListener('hashchange',fromHash);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();ovM.uniforms.asp.value=w/h}
+addEventListener('resize',resize);resize();
+
+/* ---------- the clock: each step has a progress from 0 to 1, and every room is a pure function of them ---------- */
+let prev=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;time+=dt;const sp=reduce?4:1;
+  for(let i=0;i<N;i++){const d=BEATS[i].dur;
+    if(i<=cur){if(p[i]<1&&(i===0||p[i-1]>=1))p[i]=Math.min(1,p[i]+dt/d*sp*(i<cur?4:1))}
+    else if(p[i]>0&&(i===N-1||p[i+1]<=0))p[i]=Math.max(0,p[i]-dt/d*4*sp)}
+  let f=0;for(let i=0;i<N;i++){const b=BEATS[i];Lg[i]=b.first&&i>0?clamp((p[i]*b.dur-TR)/(b.dur-TR)):p[i];if(p[i]>0)f=i}
+  const fb=BEATS[f],tr=f>0&&fb.first?clamp(p[f]*fb.dur/TR):1,e=tr<.5?BEATS[f-1].e:fb.e;
+  if(e!==shown){if(shown)shown.g.visible=false;shown=e;e.g.visible=true;renderer.setClearColor(e.bg,1);scene.fog.color.copy(e.fogc);document.body.dataset.tone=e.tone}
+  e.upd(k=>Lg[e.idx[k]],time);cam(e);renderer.render(scene,camera);
+  if(tr<1){ovM.uniforms.ph.value=tr;ovM.uniforms.mode.value=fb.e.wipe;ovM.uniforms.col.value.set(fb.e.bg);renderer.autoClear=false;renderer.render(ovS,ovC);renderer.autoClear=true}
+  labels(e,tr<1?clamp(Math.abs(tr-.5)*4-1):1);silent=false;
+  if(auto&&p[cur]>=1){hold+=dt;if(hold>2.6&&cur<N-1)advance()}
+  requestAnimationFrame(frame);
+}
+if(!fromHash())capShown=0;paint();
+window.__deck={jump,advance,back,p,get cur(){return cur}};
+requestAnimationFrame(frame);
+})();
+</script>
