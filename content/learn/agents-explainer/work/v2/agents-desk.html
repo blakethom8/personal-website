@@ -66,13 +66,13 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
       <button id="bPrev" type="button" aria-label="Previous beat">&larr;</button>
       <button id="bNext" type="button" aria-label="Next beat">Next &rarr;</button>
       <button id="bPlay" type="button">&#9654; Play</button>
-      <button id="bVoice" type="button" aria-pressed="true" title="Reads the narration with this device's built-in voice">Voice</button>
+      <button id="bVoice" type="button" aria-pressed="true" title="Narration on or off">Voice</button>
     </div>
   </div>
   <div class="start" id="start">
     <div class="card">
       <h1>How do AI agents work?</h1>
-      <p>Parts 1 and 2 of 10. Play it through with narration, or step through one beat at a time.</p>
+      <p>Parts 1 and 2 of 10, about a minute. Play it through with narration, or step through one beat at a time.</p>
       <div class="row">
         <button class="go" id="sPlay" type="button">&#9654; Play with narration</button>
         <button id="sStep" type="button">Step through</button>
@@ -392,11 +392,20 @@ function apply(s){
 /* Two modes. 'step': each click plays one beat. 'play': beats follow one another, with the narration read aloud
    where a voice is available. The clock can be held, so pausing freezes the picture mid-beat. */
 let bi=0,t0=0,from=null,mode='step',held=false,started=false,lost=0,heldAt=null,voiceOn=true,speaking=false,film=false;const tgt=new V3();
-const GAP=.7, canSpeak='speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
+const GAP=.55, canSpeak='speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
+/* Recorded narration: one clip per beat in voice/, with its length in seconds. A beat with no clip falls back to the device voice. */
+const VOICE={b01:2.17,b02:6.53,b03:8.07,b05:1.91,b06:1.91,b07:5.2,b08:1.91,b09:5.15,b10:4.41,b11:3.94,b12:2.32};
+const idOf=i=>'b'+String(i+1).padStart(2,'0'), clips={};let clip=null;
+/* In a played run each beat lasts as long as its narration needs, within limits, and its picture is paced to fit. */
+const lenOf=i=>{const b=beats[i],v=VOICE[idOf(i)];return v?clamp(v+.6,b.dur*.7,b.dur*2):b.dur};
+const vis=(i,u)=>mode==='play'||film?u*beats[i].dur/lenOf(i):u;
+function clipFor(i){const id=idOf(i);if(!VOICE[id])return null;if(!clips[id]){const a=new Audio();a.preload='auto';a.src='voice/'+id+'.mp3';
+  a.addEventListener('error',()=>{if(a.dataset.retried)return;a.dataset.retried='1';fetch('voice/'+id+'.mp3').then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{a.src=URL.createObjectURL(bl);if(clip===a&&speaking)a.play().catch(()=>{speaking=false})}).catch(()=>{if(clip===a)speaking=false})});
+  clips[id]=a}return clips[id]}
 const clock=()=>(heldAt!==null?heldAt:performance.now())-lost;
 const where=$('#where'),bar=$('#bar'),cap=$('#cap'),capT=$('#capT'),capP=$('#capP'),bPrev=$('#bPrev'),bNext=$('#bNext'),bPlay=$('#bPlay'),bVoice=$('#bVoice'),startEl=$('#start');
 beats.forEach((b,i)=>{const e=document.createElement('i');if(i&&b.part!==beats[i-1].part)e.className='gap';bar.appendChild(e)});
-if(!canSpeak){bVoice.hidden=true;voiceOn=false}
+
 function setCap(b){capT.textContent=b.t;capP.textContent=b.say||b.silent;capP.className=b.say?'':'silent'}
 function buttons(){bPrev.disabled=bi===0;bNext.textContent=bi===N-1?'Restart ↺':'Next →';
   bPlay.textContent=mode==='play'&&!held?'❚❚ Pause':'▶ Play';bVoice.setAttribute('aria-pressed',String(voiceOn))}
@@ -404,26 +413,30 @@ function hud(){const b=beats[bi],inPart=beats.filter(x=>x.part===b.part),k=inPar
   where.innerHTML='Part '+b.part+' of 10 &middot; <b>'+b.name+'</b> &middot; beat '+k+'/'+inPart.length;
   [...bar.children].forEach((e,i)=>e.classList.toggle('on',i<=bi));buttons();
   if(film||!started){setCap(b)}else{cap.classList.add('swap');setTimeout(()=>{setCap(beats[bi]);cap.classList.remove('swap')},260)}started=true}
-function hush(){speaking=false;if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
-function speak(b){hush();if(!voiceOn||mode!=='play'||!b.say||!canSpeak)return;
+function hush(){speaking=false;if(clip){try{clip.pause()}catch(e){}clip=null}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+function speak(b){hush();if(!voiceOn||mode!=='play'||!b.say)return;
+  const a=clipFor(bi);
+  if(a){clip=a;speaking=true;a.onended=()=>{if(clip===a)speaking=false};try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{if(clip===a&&!a.dataset.retried)speaking=false});
+    clipFor(bi+1<N?bi+1:bi);return}
+  if(!canSpeak)return;
   try{const u=new SpeechSynthesisUtterance(b.say);u.rate=1;u.onend=u.onerror=()=>{speaking=false};speaking=true;speechSynthesis.speak(u)}catch(e){speaking=false}}
 function go(i,instant){bi=(i+N)%N;t0=clock();
   if(instant||!from){const q=resolve(beats[bi].cam());from={pos:q.pos.clone(),tgt:q.tgt.clone(),fov:q.fov}}
   else from={pos:cam.position.clone(),tgt:tgt.clone(),fov:cam.fov};
   hud();speak(beats[bi])}
 function hold(h){if(h===held)return;held=h;
-  if(h){heldAt=performance.now();if(canSpeak)try{speechSynthesis.pause()}catch(e){}}
-  else{lost+=performance.now()-heldAt;heldAt=null;if(canSpeak)try{speechSynthesis.resume()}catch(e){}}buttons()}
+  if(h){heldAt=performance.now();if(clip)try{clip.pause()}catch(e){}if(canSpeak)try{speechSynthesis.pause()}catch(e){}}
+  else{lost+=performance.now()-heldAt;heldAt=null;if(clip&&speaking){const p=clip.play();if(p&&p.catch)p.catch(()=>{})}if(canSpeak)try{speechSynthesis.resume()}catch(e){}}buttons()}
 function play(fromStart){hold(false);mode='play';if(fromStart)go(0,true);else{buttons();if((clock()-t0)/1000<1)speak(beats[bi])}}
 function step(){hold(false);mode='step';hush();buttons()}
 function pose(b,u,fr){const q=resolve(b.cam()),k=RM?1:ease(clamp(u/b.cd));
   cam.position.lerpVectors(fr.pos,q.pos,k);tgt.lerpVectors(fr.tgt,q.tgt,k);cam.fov=lerp(fr.fov,q.fov,k)}
 function frame(){requestAnimationFrame(frame);if(film)return;
-  const b=beats[bi],u=(clock()-t0)/1000;pose(b,u,from);
+  const b=beats[bi],raw=(clock()-t0)/1000,u=vis(bi,raw);pose(b,u,from);
   if(bi===0&&!RM){cam.position.x+=Math.sin(clock()/5200)*.03;cam.position.z-=clamp(u/14)*.25}   // a slow breath on the opening wide
   cam.lookAt(tgt);cam.updateProjectionMatrix();
   apply(stateAt(bi,u));R.render(scene,cam);placeLabels();
-  if(mode==='play'&&!held&&u>b.dur+GAP&&(!speaking||u>b.dur+GAP+14)){if(bi<N-1)go(bi+1);else step()}}
+  if(mode==='play'&&!held&&raw>lenOf(bi)+GAP&&(!speaking||raw>lenOf(bi)+GAP+14)){if(bi<N-1)go(bi+1);else step()}}
 bNext.addEventListener('click',e=>{e.stopPropagation();hold(false);go(bi===N-1?0:bi+1,bi===N-1)});
 bPrev.addEventListener('click',e=>{e.stopPropagation();hold(false);if(bi>0)go(bi-1)});
 bPlay.addEventListener('click',e=>{e.stopPropagation();if(mode==='play')hold(!held);else play(bi===N-1)});
@@ -440,11 +453,11 @@ window.addEventListener('resize',resize);window.addEventListener('pagehide',hush
 resize();go(0,true);requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[pIn,pOut,card,reply].forEach(m=>redraw(m.material.map));redraw(closedTex);redraw(openTex);lastKey=''});
 /* For checking and for rendering a video: draw any moment of the whole run, with no clock involved. */
-const starts=[];beats.reduce((t,b,i)=>{starts[i]=t;return t+b.dur+GAP},0);
-function filmAt(T){film=true;stage.classList.add('film');startEl.hidden=true;let i=0;while(i<N-1&&starts[i+1]<=T)i++;const u=T-starts[i];
+const starts=[];beats.reduce((t,b,i)=>{starts[i]=t;return t+lenOf(i)+GAP},.4);
+function filmAt(T){film=true;stage.classList.add('film');startEl.hidden=true;let i=0;while(i<N-1&&starts[i+1]<=T)i++;const u=Math.max(0,T-starts[i])*beats[i].dur/lenOf(i);
   if(i!==bi||!started){bi=i;hud()}
   const q0=resolve(beats[Math.max(0,i-1)].cam());pose(beats[i],u,{pos:q0.pos,tgt:q0.tgt,fov:q0.fov});
   if(i===0)cam.position.z-=clamp(u/14)*.25;cam.lookAt(tgt);cam.updateProjectionMatrix();apply(stateAt(i,u));R.render(scene,cam);placeLabels()}
-window.__desk={go:(i,inst)=>{startEl.hidden=true;go(i,inst)},seek:x=>{t0=clock()-x*1000},count:N,filmAt,total:starts[N-1]+beats[N-1].dur+GAP+1,state:()=>({bi,mode,held})};
+window.__desk={go:(i,inst)=>{startEl.hidden=true;go(i,inst)},seek:x=>{t0=clock()-x*1000},count:N,filmAt,total:starts[N-1]+lenOf(N-1)+GAP+1.2,schedule:beats.map((b,i)=>({id:idOf(i),start:starts[i],len:lenOf(i),voice:VOICE[idOf(i)]||0})),state:()=>({bi,mode,held,speaking})};
 })();
 </script>

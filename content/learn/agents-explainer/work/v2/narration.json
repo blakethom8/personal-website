@@ -1,0 +1,14 @@
+[
+  {"id": "b01", "say": "AI agents are more helpful than ever."},
+  {"id": "b02", "say": "But to get the most out of them, it helps to know how they work, how they think, and which questions to ask."},
+  {"id": "b03", "say": "Watch this one. I ask Claude to find a contact I have not called in two weeks and give me talking points from their last month of sales."},
+  {"id": "b04", "say": null},
+  {"id": "b05", "say": "A minute later it has done it."},
+  {"id": "b06", "say": "Let's break down everything that just happened."},
+  {"id": "b07", "say": "Start with two facts. A language model takes text in and gives text out."},
+  {"id": "b08", "say": "And it does not live on your computer."},
+  {"id": "b09", "say": "It is a huge neural network running on chips in a data centre. Think of it as the brain."},
+  {"id": "b10", "say": "Your app talks to it through an API, which is just a structured message:"},
+  {"id": "b11", "say": "your words, plus a few rules so the call and the response line up."},
+  {"id": "b12", "say": "One message goes out. One comes back."}
+]
