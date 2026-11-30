@@ -40,6 +40,16 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
 .ctl button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .ctl button[aria-pressed="true"]{background:var(--ink);color:#fbf5ec;border-color:var(--ink)}
 .ctl button:disabled{opacity:.4;cursor:default}
+.start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(234,217,195,.55);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));cursor:default}
+.start .card{background:var(--panel);border-radius:18px;padding:28px 30px 26px;max-width:520px;box-shadow:0 14px 50px rgba(42,36,32,.2)}
+.start h1{margin:0 0 8px;font:700 clamp(28px,4.4vw,44px)/1.05 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.start p{margin:0 0 20px;font:400 16px/1.5 var(--body);color:var(--ink-soft)}
+.start .row{display:flex;gap:10px;flex-wrap:wrap}
+.start button{font:600 15px/1 var(--body);border-radius:12px;padding:14px 20px;cursor:pointer;border:1px solid var(--rule);background:#fff;color:var(--ink)}
+.start button.go{background:var(--clay);border-color:var(--clay);color:#fff}
+.start button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.film .ctl,.film .start{display:none}
 @media (max-width:640px){.bar{flex-basis:120px}.cap{padding:12px 14px 14px}.ctl{width:100%;justify-content:flex-end}}
 </style>
 
@@ -55,7 +65,18 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
     <div class="ctl">
       <button id="bPrev" type="button" aria-label="Previous beat">&larr;</button>
       <button id="bNext" type="button" aria-label="Next beat">Next &rarr;</button>
-      <button id="bAuto" type="button" aria-pressed="false">Auto</button>
+      <button id="bPlay" type="button">&#9654; Play</button>
+      <button id="bVoice" type="button" aria-pressed="true" title="Reads the narration with this device's built-in voice">Voice</button>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <div class="card">
+      <h1>How do AI agents work?</h1>
+      <p>Parts 1 and 2 of 10. Play it through with narration, or step through one beat at a time.</p>
+      <div class="row">
+        <button class="go" id="sPlay" type="button">&#9654; Play with narration</button>
+        <button id="sStep" type="button">Step through</button>
+      </div>
     </div>
   </div>
 </div>
@@ -368,34 +389,62 @@ function apply(s){
   for(const id in LB)LB[id].v=s.L[id]||0}
 
 /* ---------- playback ---------- */
-let bi=0,t0=0,from=null,auto=false,started=false;const tgt=new V3();
-const where=$('#where'),bar=$('#bar'),cap=$('#cap'),capT=$('#capT'),capP=$('#capP'),bPrev=$('#bPrev'),bNext=$('#bNext'),bAuto=$('#bAuto');
+/* Two modes. 'step': each click plays one beat. 'play': beats follow one another, with the narration read aloud
+   where a voice is available. The clock can be held, so pausing freezes the picture mid-beat. */
+let bi=0,t0=0,from=null,mode='step',held=false,started=false,lost=0,heldAt=null,voiceOn=true,speaking=false,film=false;const tgt=new V3();
+const GAP=.7, canSpeak='speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
+const clock=()=>(heldAt!==null?heldAt:performance.now())-lost;
+const where=$('#where'),bar=$('#bar'),cap=$('#cap'),capT=$('#capT'),capP=$('#capP'),bPrev=$('#bPrev'),bNext=$('#bNext'),bPlay=$('#bPlay'),bVoice=$('#bVoice'),startEl=$('#start');
 beats.forEach((b,i)=>{const e=document.createElement('i');if(i&&b.part!==beats[i-1].part)e.className='gap';bar.appendChild(e)});
+if(!canSpeak){bVoice.hidden=true;voiceOn=false}
+function setCap(b){capT.textContent=b.t;capP.textContent=b.say||b.silent;capP.className=b.say?'':'silent'}
+function buttons(){bPrev.disabled=bi===0;bNext.textContent=bi===N-1?'Restart ↺':'Next →';
+  bPlay.textContent=mode==='play'&&!held?'❚❚ Pause':'▶ Play';bVoice.setAttribute('aria-pressed',String(voiceOn))}
 function hud(){const b=beats[bi],inPart=beats.filter(x=>x.part===b.part),k=inPart.indexOf(b)+1;
   where.innerHTML='Part '+b.part+' of 10 &middot; <b>'+b.name+'</b> &middot; beat '+k+'/'+inPart.length;
-  [...bar.children].forEach((e,i)=>e.classList.toggle('on',i<=bi));
-  bPrev.disabled=bi===0;bNext.textContent=bi===N-1?'Restart ↺':'Next →';
-  cap.classList.add('swap');setTimeout(()=>{capT.textContent=b.t;capP.textContent=b.say||b.silent;capP.className=b.say?'':'silent';cap.classList.remove('swap')},started?260:0);started=true}
-function go(i,instant){bi=(i+N)%N;t0=performance.now();
+  [...bar.children].forEach((e,i)=>e.classList.toggle('on',i<=bi));buttons();
+  if(film||!started){setCap(b)}else{cap.classList.add('swap');setTimeout(()=>{setCap(beats[bi]);cap.classList.remove('swap')},260)}started=true}
+function hush(){speaking=false;if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+function speak(b){hush();if(!voiceOn||mode!=='play'||!b.say||!canSpeak)return;
+  try{const u=new SpeechSynthesisUtterance(b.say);u.rate=1;u.onend=u.onerror=()=>{speaking=false};speaking=true;speechSynthesis.speak(u)}catch(e){speaking=false}}
+function go(i,instant){bi=(i+N)%N;t0=clock();
   if(instant||!from){const q=resolve(beats[bi].cam());from={pos:q.pos.clone(),tgt:q.tgt.clone(),fov:q.fov}}
   else from={pos:cam.position.clone(),tgt:tgt.clone(),fov:cam.fov};
-  hud()}
-function frame(now){requestAnimationFrame(frame);
-  const b=beats[bi],u=(now-t0)/1000,q=resolve(b.cam()),k=RM?1:ease(clamp(u/b.cd));
-  cam.position.lerpVectors(from.pos,q.pos,k);tgt.lerpVectors(from.tgt,q.tgt,k);cam.fov=lerp(from.fov,q.fov,k);
-  if(bi===0&&!RM){cam.position.x+=Math.sin(now/5200)*.03;cam.position.z-=clamp(u/14)*.25}       // a slow breath on the opening wide
+  hud();speak(beats[bi])}
+function hold(h){if(h===held)return;held=h;
+  if(h){heldAt=performance.now();if(canSpeak)try{speechSynthesis.pause()}catch(e){}}
+  else{lost+=performance.now()-heldAt;heldAt=null;if(canSpeak)try{speechSynthesis.resume()}catch(e){}}buttons()}
+function play(fromStart){hold(false);mode='play';if(fromStart)go(0,true);else{buttons();if((clock()-t0)/1000<1)speak(beats[bi])}}
+function step(){hold(false);mode='step';hush();buttons()}
+function pose(b,u,fr){const q=resolve(b.cam()),k=RM?1:ease(clamp(u/b.cd));
+  cam.position.lerpVectors(fr.pos,q.pos,k);tgt.lerpVectors(fr.tgt,q.tgt,k);cam.fov=lerp(fr.fov,q.fov,k)}
+function frame(){requestAnimationFrame(frame);if(film)return;
+  const b=beats[bi],u=(clock()-t0)/1000;pose(b,u,from);
+  if(bi===0&&!RM){cam.position.x+=Math.sin(clock()/5200)*.03;cam.position.z-=clamp(u/14)*.25}   // a slow breath on the opening wide
   cam.lookAt(tgt);cam.updateProjectionMatrix();
   apply(stateAt(bi,u));R.render(scene,cam);placeLabels();
-  if(auto&&u>b.dur+1.2){if(bi<N-1)go(bi+1);else{auto=false;bAuto.setAttribute('aria-pressed','false')}}}
-bNext.addEventListener('click',e=>{e.stopPropagation();go(bi===N-1?0:bi+1,bi===N-1)});
-bPrev.addEventListener('click',e=>{e.stopPropagation();if(bi>0)go(bi-1)});
-bAuto.addEventListener('click',e=>{e.stopPropagation();auto=!auto;bAuto.setAttribute('aria-pressed',String(auto));if(auto&&(performance.now()-t0)/1000>beats[bi].dur+1.2&&bi<N-1)go(bi+1)});
+  if(mode==='play'&&!held&&u>b.dur+GAP&&(!speaking||u>b.dur+GAP+14)){if(bi<N-1)go(bi+1);else step()}}
+bNext.addEventListener('click',e=>{e.stopPropagation();hold(false);go(bi===N-1?0:bi+1,bi===N-1)});
+bPrev.addEventListener('click',e=>{e.stopPropagation();hold(false);if(bi>0)go(bi-1)});
+bPlay.addEventListener('click',e=>{e.stopPropagation();if(mode==='play')hold(!held);else play(bi===N-1)});
+bVoice.addEventListener('click',e=>{e.stopPropagation();voiceOn=!voiceOn;if(!voiceOn)hush();buttons()});
 cap.addEventListener('click',e=>e.stopPropagation());
-stage.addEventListener('click',()=>{if(bi<N-1)go(bi+1)});
-window.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(bi<N-1)go(bi+1)}else if(e.key==='ArrowLeft'){if(bi>0)go(bi-1)}});
-window.addEventListener('resize',resize);
+startEl.addEventListener('click',e=>e.stopPropagation());
+$('#sPlay').addEventListener('click',()=>{startEl.hidden=true;play(true)});
+$('#sStep').addEventListener('click',()=>{startEl.hidden=true;step();go(0,true)});
+stage.addEventListener('click',()=>{if(mode==='play')hold(!held);else if(bi<N-1)go(bi+1)});
+window.addEventListener('keydown',e=>{if(!startEl.hidden)return;
+  if(e.key===' '){e.preventDefault();if(mode==='play')hold(!held);else play(bi===N-1)}
+  else if(e.key==='ArrowRight'){hold(false);if(bi<N-1)go(bi+1)}else if(e.key==='ArrowLeft'){hold(false);if(bi>0)go(bi-1)}});
+window.addEventListener('resize',resize);window.addEventListener('pagehide',hush);
 resize();go(0,true);requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[pIn,pOut,card,reply].forEach(m=>redraw(m.material.map));redraw(closedTex);redraw(openTex);lastKey=''});
-window.__desk={go:(i,inst)=>go(i,inst),seek:s=>{t0=performance.now()-s*1000},count:N};
+/* For checking and for rendering a video: draw any moment of the whole run, with no clock involved. */
+const starts=[];beats.reduce((t,b,i)=>{starts[i]=t;return t+b.dur+GAP},0);
+function filmAt(T){film=true;stage.classList.add('film');startEl.hidden=true;let i=0;while(i<N-1&&starts[i+1]<=T)i++;const u=T-starts[i];
+  if(i!==bi||!started){bi=i;hud()}
+  const q0=resolve(beats[Math.max(0,i-1)].cam());pose(beats[i],u,{pos:q0.pos,tgt:q0.tgt,fov:q0.fov});
+  if(i===0)cam.position.z-=clamp(u/14)*.25;cam.lookAt(tgt);cam.updateProjectionMatrix();apply(stateAt(i,u));R.render(scene,cam);placeLabels()}
+window.__desk={go:(i,inst)=>{startEl.hidden=true;go(i,inst)},seek:x=>{t0=clock()-x*1000},count:N,filmAt,total:starts[N-1]+beats[N-1].dur+GAP+1,state:()=>({bi,mode,held})};
 })();
 </script>
