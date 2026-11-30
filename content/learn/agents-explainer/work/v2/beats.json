@@ -24,9 +24,9 @@
   "part": "1",
   "part_name": "The clip",
   "beat": 5,
-  "title": "The answer",
-  "say": null,
-  "show": null,
+  "title": "The big picture",
+  "say": "Let's look at the system at a high level.",
+  "show": "Pull back from the laptop to the side-on view: the desk on one side, the data centre on the other, the wire between them.",
   "sec": 3.0
  },
  {
@@ -34,9 +34,9 @@
   "part": "1",
   "part_name": "The clip",
   "beat": 6,
-  "title": "Start with one conversation",
-  "say": "Before we explain how these models become agentic, let's first understand how a simple conversation works.",
-  "show": "Freeze and dim. Four empty tags mark the ask, the tool calls, the link and the CRM.",
+  "title": "Three parts",
+  "say": "Let's first break the system down into a few parts. I will separate the language model, the agent harness, and the messaging platform.",
+  "show": "The three parts light up on the wide view as they are named: the language model in the data centre, the agent harness on the wire in between, the messaging platform at the desk.",
   "sec": 5.0
  },
  {
@@ -115,7 +115,7 @@
   "part_name": "Sessions and context",
   "beat": 2,
   "title": "Each call starts blank",
-  "say": "Here is the confusing part. Each call knows nothing about the one before it. The brain sees only what is inside that one packet.",
+  "say": "Here is the confusing part. Each call to the LLM server knows nothing about the one before it. The conversation isn't stored on the LLM server. The brain sees only what is inside that one packet.",
   "show": "A second card heads down the wire while the first fades and the shelf above the brain stays empty. Then the room dims and one cone of light falls on the card.",
   "sec": 4.0
  },

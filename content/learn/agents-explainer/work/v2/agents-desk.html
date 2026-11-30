@@ -23,9 +23,11 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
   padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 .where{font:600 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);background:var(--panel);padding:7px 12px;border-radius:999px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .where b{color:var(--ink);font-weight:600}
-.bar{display:flex;gap:4px;flex:0 1 260px;min-width:0;background:var(--panel);padding:9px 12px;border-radius:999px}
-.bar i{flex:1;height:4px;border-radius:2px;background:var(--rule);transition:background .4s}
-.bar i.on{background:var(--clay)} .bar i.gap{margin-left:8px}
+.bar{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:flex-end;min-width:0;background:var(--panel);padding:7px 14px;border-radius:999px;font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.bar span{white-space:nowrap;transition:color .4s}
+.bar span.on{color:var(--clay);font-weight:600}
+.bar span.todo{opacity:.45}
+@media (max-width:1180px){.bar span:not(.on){display:none}}
 .foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;
   padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 .cap{flex:1 1 420px;min-width:0;max-width:680px;background:var(--panel);border-radius:14px;padding:16px 20px 18px;box-shadow:0 8px 30px rgba(42,36,32,.14);pointer-events:auto;cursor:default}
@@ -50,7 +52,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
 .start button.go{background:var(--clay);border-color:var(--clay);color:#fff}
 .start button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .film .ctl,.film .start{display:none}
-@media (max-width:640px){.bar{flex-basis:120px}.cap{padding:12px 14px 14px}.ctl{width:100%;justify-content:flex-end}}
+@media (max-width:640px){.cap{padding:12px 14px 14px}.ctl{width:100%;justify-content:flex-end}}
 </style>
 
 <div id="stage">
@@ -72,7 +74,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
   <div class="start" id="start">
     <div class="card">
       <h1>How do AI agents work?</h1>
-      <p>Parts 1 to 5 of 10, just under three minutes. Play it through with narration, or step through one beat at a time.</p>
+      <p>Parts 1 to 5 of 10, about three minutes. Play it through with narration, or step through one beat at a time.</p>
       <div class="row">
         <button class="go" id="sPlay" type="button">&#9654; Play with narration</button>
         <button id="sStep" type="button">Step through</button>
@@ -229,6 +231,13 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.014,10,64),new THREE.Mesh
 const chip=new THREE.Group(); dc.add(chip);
 box(chip,.36,.04,.36,M(0x2f3e5c,.5,.3),0,0,0); box(chip,.17,.012,.17,M(0xdfa52a,.35,.7),0,.026,0);
 for(let i=0;i<6;i++){const o=-.14+i*.056;[[o,.19,0],[o,-.19,0],[.19,o,1],[-.19,o,1]].forEach(p=>{const pin=box(chip,p[2]?.03:.018,.012,p[2]?.018:.03,brass,p[2]?p[0]:p[0],-.012,p[2]?p[1]:p[1]);pin.castShadow=false})}
+
+/* ---------- the harness, as a box on the wire for the overview ---------- */
+const hxG=new THREE.Group();hxG.position.set(5.4,1.26,0);scene.add(hxG);
+hxG.add(new THREE.Mesh(new THREE.BoxGeometry(1.5,.95,.7),new THREE.MeshStandardMaterial({color:0xdfa52a,roughness:.6,transparent:true,opacity:.5,fog:false})));
+hxG.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.5,.95,.7)),new THREE.LineBasicMaterial({color:0xb9871c,fog:false})));
+const hxGear=new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:texOf(256,256,(g,w,h)=>{g.translate(w/2,h/2);g.strokeStyle='#2a2420';g.lineWidth=18;g.lineCap='round';for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*70,Math.sin(a)*70);g.lineTo(Math.cos(a)*104,Math.sin(a)*104);g.stroke()}g.fillStyle='#fffaf1';g.beginPath();g.arc(0,0,78,0,7);g.fill();g.lineWidth=9;g.stroke();g.fillStyle='#dfa52a';g.beginPath();g.arc(0,0,28,0,7);g.fill()}),transparent:true,toneMapped:false,fog:false}));
+hxGear.position.z=.36;hxG.add(hxGear);hxG.visible=false;
 
 /* ---------- flat diagram pieces (2D cut-outs inside the lit set) ---------- */
 const ASK='Find a contact I have not called in two weeks and give me talking points from their last month of sales.';
@@ -443,6 +452,7 @@ function label(id,text,cls,pos){const el=document.createElement('div');el.classN
 label('in','text in','clay',[-.62,1.755,.34]); label('out','text out','teal',[.62,1.755,.34]); label('model','the model','navy',[0,1.795,.34]);
 label('brain','the brain','teal',[10.95,2.2,0]); label('chip','runs on chips, in a data centre','navy',[8.75,1.42,-.36]);
 label('words','your message','mustard',[5.46,1.56,.1]); label('rules','settings and inputs','navy',[5.5,1.95,.1]);
+label('zmodel','language model','teal',[10.0,2.75,0]); label('zharn','agent harness','mustard',[5.4,2.15,0]); label('zplat','messaging platform','clay',[.1,2.85,0]);
 label('labs','different labs, different models','navy',[10.95,2.2,0]); label('noact','text only: it cannot act by itself','clay',[9.6,2.62,0]);
 label('api','API call','clay',[5.4,.92,.1]); label('far','not on your computer','navy',[2.2,1.72,-.2]);
 const tmp=new V3();
@@ -461,12 +471,12 @@ const WIDE=P([-.8,1.62,4.3],[0,1.36,-.3],32,3.6), SIDE=P([5.5,1.5,9.5],[5.5,1.15
 
 /* ---------- the beats ---------- */
 const SC=[
- {part:1,name:'The clip',t:'Agents at work',say:"AI agents are more helpful than ever. For a sales rep, they should be able to log your calls, review your outreach, and read data.",dur:6,cam:screenPose,from:()=>WIDE,cd:5},
- {part:1,name:'The clip',t:'Knowing how they work',say:"But to get the most out of them, it helps to know how they work, how they think, and which questions to ask.",dur:5.2,cam:screenPose,cd:.6},
- {part:1,name:'The clip',t:'The ask',say:'Watch this one. I ask Claude to find a contact I have not called in two weeks and give me talking points from their last month of sales.',dur:12,cam:screenPose,cd:2.6},
- {part:1,name:'The clip',t:'The work',say:null,silent:'No voice here: two tool calls tick by while the CRM moves.',dur:5,cam:screenPose,cd:.6,len:3.9},
- {part:1,name:'The clip',t:'The answer',say:'A minute later it has done it.',dur:3.4,cam:screenPose,cd:.6},
- {part:1,name:'The clip',t:'Start with one conversation',say:"Before we explain how these models become agentic, let's first understand how a simple conversation works.",dur:5,cam:screenPose,cd:.6,min:3.2},
+ {part:1,name:'The big picture',t:'Agents at work',say:"AI agents are more helpful than ever. For a sales rep, they should be able to log your calls, review your outreach, and read data.",dur:6,cam:screenPose,from:()=>WIDE,cd:5},
+ {part:1,name:'The big picture',t:'Knowing how they work',say:"But to get the most out of them, it helps to know how they work, how they think, and which questions to ask.",dur:5.2,cam:screenPose,cd:.6},
+ {part:1,name:'The big picture',t:'The ask',say:'Watch this one. I ask Claude to find a contact I have not called in two weeks and give me talking points from their last month of sales.',dur:12,cam:screenPose,cd:2.6},
+ {part:1,name:'The big picture',t:'The work',say:null,silent:'No voice here: two tool calls tick by while the CRM moves.',dur:5,cam:screenPose,cd:.6,len:3.9},
+ {part:1,name:'The big picture',t:'The big picture',say:"Let's look at the system at a high level.",dur:3.2,cam:()=>SIDE,cd:2.8},
+ {part:1,name:'The big picture',t:'Three parts',say:"Let's first break the system down into a few parts. I will separate the language model, the agent harness, and the messaging platform.",dur:7.4,cam:()=>SIDE,cd:.6},
  {part:2,name:'A call and response',t:'Text in, text out',say:"In the simplest terms, a language model takes a text input and generates a response. There are steps that manage the process, which we will discuss, and we will see how this input text is structured.",dur:10.4,cam:()=>P([0,1.66,3.7],[0,1.37,.3],30,2.5),cd:2.4},
  {part:2,name:'A call and response',t:'A network in a data centre',say:"But note that the language model is actually a huge neural network running on chips in a data centre. The AI labs have different models, which will have different responses and behaviors based on their neural network.",dur:9.4,cam:()=>P([6.0,1.62,-.28],[10.6,1.3,0],40),cd:6.2},
  {part:2,name:'A call and response',t:'The brain',say:'It is a huge neural network running on chips in a data centre. Think of it as the brain.',dur:8,cam:()=>P([6.0,1.62,-.28],[10.6,1.3,0],40),cd:3.6},
@@ -474,7 +484,7 @@ const SC=[
  {part:2,name:'A call and response',t:'Inside the message',say:"Looking at a simple message request, you will see that the API includes other bits of information, like the settings and inputs, in addition to your message.",dur:7.3,cam:()=>P([4.6,1.72,2.6],[4.6,1.72,.04],30,3.4),cd:2.2},
  {part:2,name:'A call and response',t:'The brain, and its limit',say:"One message goes out. One comes back. We'll call the LLM part of the stack the brain, because it is really smart and can generate responses. However, you will see that the language model by itself can't run processes or take action.",dur:10.4,cam:()=>SIDE,cd:2.2},
  {part:"3",name:"Sessions and context",t:"Message in, message out",say:"So back to message in and message out. That is at the core of an LLM API call.",dur:4.4,cam:()=>BP.sky,cd:2.4,board:'sky'},
- {part:"3",name:"Sessions and context",t:"Each call starts blank",say:"Here is the confusing part. Each call knows nothing about the one before it. The brain sees only what is inside that one packet.",dur:7.3,cam:()=>BP.sky,cd:0.6,board:'sky',min:3.0},
+ {part:"3",name:"Sessions and context",t:"Each call starts blank",say:"Here is the confusing part. Each call to the LLM server knows nothing about the one before it. The conversation isn't stored on the LLM server. The brain sees only what is inside that one packet.",dur:10.8,cam:()=>BP.sky,cd:0.6,board:'sky',min:3.0},
  {part:"3",name:"Sessions and context",t:"The session",say:"So how does a conversation hold together, so it remembers the messages before it? Well, there is code that appends the messages, so each new message has the information from the prior messages. This thread of messages staying in one pipeline, that is a session.",dur:13.8,cam:()=>BP.desk,cd:2.4,board:'desk'},
  {part:"3",name:"Sessions and context",t:"Stack it",say:"Every time you send a message, the code stacks it on the earlier ones",dur:5.0,cam:()=>BP.desk,cd:0.6,board:'desk'},
  {part:"3",name:"Sessions and context",t:"Send it all again",say:"and sends the whole stack again.",dur:3.0,cam:()=>BP.sky,cd:2.4,board:'sky'},
@@ -496,16 +506,16 @@ const SC=[
  {part:"5b",name:"Where the harness runs",t:"Hold on to that",say:"Hold on to that. Where it runs turns out to matter a lot, and we will come back to it.",dur:7.0,cam:()=>WIDE,cd:2.4,min:3.6},
 ];
 SC.forEach((b,k)=>{b.k=k;b.id='b'+String(k+1).padStart(2,'0')});
-/* The run plays these scenes in this order. Scenes left out (the ask, the work, the answer, the brain) were folded
+/* The run plays these scenes in this order. Scenes left out (the ask, the work, the brain) were folded
    into a neighbour when the script was edited; their state code stays so the numbering does not shift. */
-const ORDER=[0,1,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32];
+const ORDER=[0,1,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32];
 const beats=ORDER.map(k=>SC[k]);
 const N=beats.length;
 
 /* everything on screen is a pure function of (beat, seconds into it), so stepping back works */
 function stateAt(i,u){
   const s={scr:{typed:0,caret:false,sent:false,split:0,tool1:0,tool2:0,crm:'table',hi:-1,reply:0,freeze:0,rings:0,fills:null},
-    pin:0,ain:0,br:0,aout:0,pout:0,wire:0,chip:0,net:0,front:true,card:{v:0,x:.5,open:0,base:2},rep:{v:0,x:8},L:{},bd:null,pin3:0};
+    pin:0,ain:0,br:0,aout:0,pout:0,wire:0,chip:0,net:0,front:true,card:{v:0,x:.5,open:0,base:2},rep:{v:0,x:8},L:{},bd:null,pin3:0,hx:0};
   const c=s.scr;
   if(i===0){const f=u/SC[0].dur;c.typed=seg(f,.22,.92);c.caret=f>.15&&f<.96&&Math.floor(u*2.2)%2===0;c.sent=f>.975}
   if(i===1){const f=u/SC[1].dur;c.typed=1;c.sent=true;c.split=ease(seg(f,0,.16));c.tool1=seg(f,.12,.32);c.hi=f>.14?Math.min(3,Math.floor(seg(f,.14,.32)*4.4)):-1;c.tool2=seg(f,.36,.58);c.crm=f>.52?'card':'table';c.reply=seg(f,.6,.96)}
@@ -513,16 +523,17 @@ function stateAt(i,u){
   if(i>=3){c.typed=1;c.sent=true}
   if(i===3){c.split=ease(seg(u,0,1.1));c.tool1=seg(u,.9,2.3);c.hi=u>1?Math.min(3,Math.floor(seg(u,1,2.3)*4.4)):-1;c.tool2=seg(u,2.6,4.1);c.crm=u>3.5?'card':'table'}
   if(i>=4){c.split=1;c.tool1=1;c.tool2=1;c.crm='card'}
-  if(i===4)c.reply=seg(u,.3,2.7); if(i>=5)c.reply=1;
-  if(i===5){c.freeze=ease(seg(u,0,.9));c.rings=seg(u,.9,3.4)}
-  if(i>5){c.freeze=1;c.rings=1}
+  if(i>=4)c.reply=1;
   if(i>=18){c.typed=0;c.sent=false;c.split=0;c.tool1=0;c.tool2=0;c.reply=0;c.freeze=0;c.rings=0;c.crm='table';c.nameRing=i===18?E(seg(u,.5,1.3)):0}
   if(i>=11)c.fills={link:['API call',C.clay]};
   if(i>=18)c.fills=null;
   if(i===6){s.pin=ease(seg(u,.9,1.7));s.ain=seg(u,1.6,2.0);s.br=ease(seg(u,1.9,2.7));s.aout=seg(u,3.0,3.4);s.pout=ease(seg(u,3.3,4.1));s.L.in=u>1.8?1:0;s.L.model=u>2.8?1:0;s.L.out=u>4.2?1:0}
-  if(i===7){const f=u/SC[7].dur,o=1-seg(u,0,.7);s.pin=s.ain=s.br=s.aout=s.pout=o;s.wire=ease(seg(f,.06,.62));s.chip=ease(seg(f,.6,.76));s.net=seg(f,.66,.95);s.L.far=f>.12&&f<.42?1:0;s.L.chip=f>.66&&f<.86?1:0;s.L.labs=f>.84?1:0}
+  if(i===7){const f=u/SC[7].dur,o=1-seg(u,0,.7);s.pin=s.ain=s.br=s.aout=s.pout=o;s.chip=ease(seg(f,.6,.76));s.L.far=f>.12&&f<.42?1:0;s.L.chip=f>.66&&f<.86?1:0;s.L.labs=f>.84?1:0}
   if(i===8){s.wire=lerp(WINFRAC,1,ease(seg(u,0,3.4)));s.chip=ease(seg(u,3.6,5.2));s.net=seg(u,4.6,7);s.L.chip=u>5&&u<7.4?1:0;s.L.brain=u>6.2?1:0}
-  if(i>=9){s.wire=1;s.chip=0;s.net=1;s.front=i>=12}
+  if(i>=4)s.wire=1; if(i>=6)s.net=1;
+  if(i===4)s.front=false;
+  if(i===5){const f=u/SC[5].dur;s.front=false;s.net=seg(f,.34,.5);s.hx=E(seg(f,.5,.66));s.L.zmodel=f>.36?1:0;s.L.zharn=f>.56?1:0;s.L.zplat=f>.76?1:0}
+  if(i>=9){s.chip=0;s.front=i>=12}
   if(i>=12){const b=SC[i];if(b.board)s.bd={i,u,a:b.board,op:1};s.pin3=i===32?E(seg(u,1.2,2.2)):0}
   if(i===9){s.card.v=seg(u,.6,1.1);s.card.x=lerp(.5,4.4,ease(seg(u,.9,5.4)))}
   if(i===10){s.card.v=1;s.card.x=4.4;s.card.open=ease(seg(u,.8,1.9));s.L.words=u>2.6?1:0;s.L.rules=u>3.6?1:0}
@@ -549,6 +560,7 @@ function apply(s){
     if(k!==boardKey){boardKey=k;bg.clearRect(0,0,BW,BH);bg.save();if(s.bd.a==='desk'){bg.fillStyle='rgba(251,245,236,.86)';rr(bg,30,60,BW-60,BH-190,44);bg.fill()}BD[s.bd.i](bg,uu);bg.restore();btex.needsUpdate=true}
     if(s.bd.a==='sky')tube.visible=false}
   else board.visible=false;
+  hxG.visible=s.hx>.01;hxG.scale.setScalar(.3+.7*s.hx);hxGear.rotation.z=-performance.now()/1600;
   pinCard.visible=pinHead.visible=s.pin3>.01;pinCard.scale.setScalar(.2+.8*s.pin3);pinHead.scale.setScalar(s.pin3)}
 
 /* ---------- playback ---------- */
@@ -557,7 +569,7 @@ function apply(s){
 let bi=0,t0=0,from=null,mode='step',held=false,started=false,lost=0,heldAt=null,voiceOn=true,speaking=false,film=false;const tgt=new V3();
 const gapOf=i=>/[.?!]["'’”]?\s*$/.test(beats[i].say||'.')?.34:.1, canSpeak='speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
 /* Recorded narration: one clip per beat in voice/, with its length in seconds. A beat with no clip falls back to the device voice. */
-const VOICE={b01:6.35,b02:5.51,b06:5.09,b07:10.27,b08:11.1,b10:5.8,b11:7.78,b12:12.77,b13:4.83,b14:6.4,b15:13.22,b16:2.69,b17:1.75,b18:3.6,b19:6.3,b20:3.42,b21:5.2,b22:5.04,b23:2.46,b24:3.06,b25:3.94,b26:3.11,b27:1.52,b28:3.79,b29:4.44,b30:4.83,b31:2.17,b32:3.24,b33:3.76};
+const VOICE={b01:6.35,b02:5.51,b05:1.67,b06:6.95,b07:10.27,b08:11.1,b10:5.8,b11:7.78,b12:12.77,b13:4.83,b14:10.76,b15:13.22,b16:2.69,b17:1.75,b18:3.6,b19:6.3,b20:3.42,b21:5.2,b22:5.04,b23:2.46,b24:3.06,b25:3.94,b26:3.11,b27:1.52,b28:3.79,b29:4.44,b30:4.83,b31:2.17,b32:3.24,b33:3.76};
 const idOf=i=>beats[i].id, clips={};let clip=null;
 /* In a played run each beat lasts as long as its narration needs, within limits, and its picture is paced to fit. */
 const lenOf=i=>{const b=beats[i],v=VOICE[idOf(i)];return v?Math.max(clamp(v+.25,b.dur*.45,b.dur*2.2),b.min||0):(b.len||b.dur)};
@@ -567,14 +579,16 @@ function clipFor(i){const id=idOf(i);if(!VOICE[id])return null;if(!clips[id]){co
   clips[id]=a}return clips[id]}
 const clock=()=>(heldAt!==null?heldAt:performance.now())-lost;
 const where=$('#where'),bar=$('#bar'),cap=$('#cap'),capT=$('#capT'),capP=$('#capP'),bPrev=$('#bPrev'),bNext=$('#bNext'),bPlay=$('#bPlay'),bVoice=$('#bVoice'),startEl=$('#start');
-beats.forEach((b,i)=>{const e=document.createElement('i');if(i&&b.part!==beats[i-1].part)e.className='gap';bar.appendChild(e)});
+/* the chapter strip: every part of the guide by name, so the viewer can see where they are in the whole */
+const CH=[['1','Overview'],['2','The model'],['3','Sessions'],['4','Notes'],['5a','Harness'],['5b','Where it runs'],['6','Tools'],['7','Tool menu'],['8','The loop'],['9','Claude Code'],['10','Three setups']];
+CH.forEach(c=>{const e=document.createElement('span');e.textContent=c[1];bar.appendChild(e)});
 
 function setCap(b){capT.textContent=b.t;capT.hidden=!b.t;capP.textContent=b.say||b.silent;capP.className=b.say?'':'silent'}
 function buttons(){bPrev.disabled=bi===0;bNext.textContent=bi===N-1?'Restart ↺':'Next →';
   bPlay.textContent=mode==='play'&&!held?'❚❚ Pause':'▶ Play';bVoice.setAttribute('aria-pressed',String(voiceOn))}
 function hud(){const b=beats[bi],inPart=beats.filter(x=>x.part===b.part),k=inPart.indexOf(b)+1;
   where.innerHTML='Part '+b.part+' of 10 &middot; <b>'+b.name+'</b> &middot; '+k+'/'+inPart.length;
-  [...bar.children].forEach((e,i)=>e.classList.toggle('on',i<=bi));buttons();
+  const ci=CH.findIndex(c=>c[0]===String(b.part)),built=new Set(beats.map(x=>String(x.part)));[...bar.children].forEach((e,i)=>{e.classList.toggle('on',i===ci);e.classList.toggle('todo',!built.has(CH[i][0]))});buttons();
   if(film||!started){setCap(b)}else{cap.classList.add('swap');setTimeout(()=>{setCap(beats[bi]);cap.classList.remove('swap')},260)}started=true}
 function hush(){speaking=false;if(clip){try{clip.pause()}catch(e){}clip=null}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
 function speak(b){hush();if(!voiceOn||mode!=='play'||!b.say)return;
