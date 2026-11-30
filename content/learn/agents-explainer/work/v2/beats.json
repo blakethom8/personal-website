@@ -4,7 +4,7 @@
   "part": "1",
   "part_name": "The clip",
   "beat": 1,
-  "title": "Desk, push-in, call and response",
+  "title": "Agents at work",
   "say": "AI agents are more helpful than ever. For a sales rep, they should be able to log your calls, review your outreach, and read data.",
   "show": "Push in on the screen while the request and response run in the background under the narration: the ask, the tool calls, the CRM sliding in.",
   "sec": 3.0
@@ -14,7 +14,7 @@
   "part": "1",
   "part_name": "The clip",
   "beat": 2,
-  "title": "",
+  "title": "Knowing how they work",
   "say": "But to get the most out of them, it helps to know how they work, how they think, and which questions to ask.",
   "show": "The demo keeps running behind the voice: tool calls tick, the CRM moves, the answer writes out.",
   "sec": 9.0
@@ -34,7 +34,7 @@
   "part": "1",
   "part_name": "The clip",
   "beat": 6,
-  "title": "Freeze",
+  "title": "Start with one conversation",
   "say": "Before we explain how these models become agentic, let's first understand how a simple conversation works.",
   "show": "Freeze and dim. Four empty tags mark the ask, the tool calls, the link and the CRM.",
   "sec": 5.0
@@ -54,7 +54,7 @@
   "part": "2",
   "part_name": "A call and response",
   "beat": 2,
-  "title": "Not on your computer",
+  "title": "A network in a data centre",
   "say": "But note that the language model is actually a huge neural network running on chips in a data centre. The AI labs have different models, which will have different responses and behaviors based on their neural network.",
   "show": "Pull back from the laptop. A wire leaves it, runs out of the window and on into an aisle of servers. One chip lifts out and the network lights up.",
   "sec": 3.0
@@ -74,7 +74,7 @@
   "part": "2",
   "part_name": "A call and response",
   "beat": 4,
-  "title": "The message",
+  "title": "Through an API",
   "say": "When you type and send a message to the language model, it talks to it through an API, which is just a structured message:",
   "show": "back on the wire, side on. A card leaves the laptop and travels toward the servers.",
   "sec": 6.0
@@ -94,7 +94,7 @@
   "part": "2",
   "part_name": "A call and response",
   "beat": 6,
-  "title": "Out and back",
+  "title": "The brain, and its limit",
   "say": "One message goes out. One comes back. We'll call the LLM part of the stack the brain, because it is really smart and can generate responses. However, you will see that the language model by itself can't run processes or take action.",
   "show": "Wide: laptop, wire, servers. One card goes out, one returns. The servers get their tag, the brain, then a second one: text only.",
   "sec": 4.0
@@ -114,7 +114,7 @@
   "part": "3",
   "part_name": "Sessions and context",
   "beat": 2,
-  "title": "Only the packet",
+  "title": "Each call starts blank",
   "say": "Here is the confusing part. Each call knows nothing about the one before it. The brain sees only what is inside that one packet.",
   "show": "A second card heads down the wire while the first fades and the shelf above the brain stays empty. Then the room dims and one cone of light falls on the card.",
   "sec": 4.0
@@ -164,7 +164,7 @@
   "part": "4",
   "part_name": "How it knows you",
   "beat": 1,
-  "title": "It already knows you",
+  "title": "How does it know you?",
   "say": "So if Claude now has the memory from the session, how does Claude know who you are, even if you didn't tell it in that session?",
   "show": "a fresh chat, nothing typed yet. The greeting already has your name in it. A ring closes on the name.",
   "sec": 3.0

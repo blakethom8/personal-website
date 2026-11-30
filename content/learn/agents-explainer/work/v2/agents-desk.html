@@ -72,7 +72,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
   <div class="start" id="start">
     <div class="card">
       <h1>How do AI agents work?</h1>
-      <p>Parts 1 to 5 of 10, a little over three minutes. Play it through with narration, or step through one beat at a time.</p>
+      <p>Parts 1 to 5 of 10, just under three minutes. Play it through with narration, or step through one beat at a time.</p>
       <div class="row">
         <button class="go" id="sPlay" type="button">&#9654; Play with narration</button>
         <button id="sStep" type="button">Step through</button>
@@ -461,25 +461,25 @@ const WIDE=P([-.8,1.62,4.3],[0,1.36,-.3],32,3.6), SIDE=P([5.5,1.5,9.5],[5.5,1.15
 
 /* ---------- the beats ---------- */
 const SC=[
- {part:1,name:'The clip',t:'Desk, push-in, call and response',say:"AI agents are more helpful than ever. For a sales rep, they should be able to log your calls, review your outreach, and read data.",dur:6,cam:screenPose,from:()=>WIDE,cd:5},
- {part:1,name:'The clip',t:'',say:"But to get the most out of them, it helps to know how they work, how they think, and which questions to ask.",dur:5.2,cam:screenPose,cd:.6},
+ {part:1,name:'The clip',t:'Agents at work',say:"AI agents are more helpful than ever. For a sales rep, they should be able to log your calls, review your outreach, and read data.",dur:6,cam:screenPose,from:()=>WIDE,cd:5},
+ {part:1,name:'The clip',t:'Knowing how they work',say:"But to get the most out of them, it helps to know how they work, how they think, and which questions to ask.",dur:5.2,cam:screenPose,cd:.6},
  {part:1,name:'The clip',t:'The ask',say:'Watch this one. I ask Claude to find a contact I have not called in two weeks and give me talking points from their last month of sales.',dur:12,cam:screenPose,cd:2.6},
  {part:1,name:'The clip',t:'The work',say:null,silent:'No voice here: two tool calls tick by while the CRM moves.',dur:5,cam:screenPose,cd:.6,len:3.9},
  {part:1,name:'The clip',t:'The answer',say:'A minute later it has done it.',dur:3.4,cam:screenPose,cd:.6},
- {part:1,name:'The clip',t:'Freeze',say:"Before we explain how these models become agentic, let's first understand how a simple conversation works.",dur:5,cam:screenPose,cd:.6,min:3.2},
+ {part:1,name:'The clip',t:'Start with one conversation',say:"Before we explain how these models become agentic, let's first understand how a simple conversation works.",dur:5,cam:screenPose,cd:.6,min:3.2},
  {part:2,name:'A call and response',t:'Text in, text out',say:"In the simplest terms, a language model takes a text input and generates a response. There are steps that manage the process, which we will discuss, and we will see how this input text is structured.",dur:10.4,cam:()=>P([0,1.66,3.7],[0,1.37,.3],30,2.5),cd:2.4},
- {part:2,name:'A call and response',t:'Not on your computer',say:"But note that the language model is actually a huge neural network running on chips in a data centre. The AI labs have different models, which will have different responses and behaviors based on their neural network.",dur:9.4,cam:()=>P([6.0,1.62,-.28],[10.6,1.3,0],40),cd:6.2},
+ {part:2,name:'A call and response',t:'A network in a data centre',say:"But note that the language model is actually a huge neural network running on chips in a data centre. The AI labs have different models, which will have different responses and behaviors based on their neural network.",dur:9.4,cam:()=>P([6.0,1.62,-.28],[10.6,1.3,0],40),cd:6.2},
  {part:2,name:'A call and response',t:'The brain',say:'It is a huge neural network running on chips in a data centre. Think of it as the brain.',dur:8,cam:()=>P([6.0,1.62,-.28],[10.6,1.3,0],40),cd:3.6},
- {part:2,name:'A call and response',t:'The message',say:"When you type and send a message to the language model, it talks to it through an API, which is just a structured message:",dur:6.2,cam:()=>SIDE,cd:2.6},
+ {part:2,name:'A call and response',t:'Through an API',say:"When you type and send a message to the language model, it talks to it through an API, which is just a structured message:",dur:6.2,cam:()=>SIDE,cd:2.6},
  {part:2,name:'A call and response',t:'Inside the message',say:"Looking at a simple message request, you will see that the API includes other bits of information, like the settings and inputs, in addition to your message.",dur:7.3,cam:()=>P([4.6,1.72,2.6],[4.6,1.72,.04],30,3.4),cd:2.2},
- {part:2,name:'A call and response',t:'Out and back',say:"One message goes out. One comes back. We'll call the LLM part of the stack the brain, because it is really smart and can generate responses. However, you will see that the language model by itself can't run processes or take action.",dur:10.4,cam:()=>SIDE,cd:2.2},
+ {part:2,name:'A call and response',t:'The brain, and its limit',say:"One message goes out. One comes back. We'll call the LLM part of the stack the brain, because it is really smart and can generate responses. However, you will see that the language model by itself can't run processes or take action.",dur:10.4,cam:()=>SIDE,cd:2.2},
  {part:"3",name:"Sessions and context",t:"Message in, message out",say:"So back to message in and message out. That is at the core of an LLM API call.",dur:4.4,cam:()=>BP.sky,cd:2.4,board:'sky'},
- {part:"3",name:"Sessions and context",t:"Only the packet",say:"Here is the confusing part. Each call knows nothing about the one before it. The brain sees only what is inside that one packet.",dur:7.3,cam:()=>BP.sky,cd:0.6,board:'sky',min:3.0},
+ {part:"3",name:"Sessions and context",t:"Each call starts blank",say:"Here is the confusing part. Each call knows nothing about the one before it. The brain sees only what is inside that one packet.",dur:7.3,cam:()=>BP.sky,cd:0.6,board:'sky',min:3.0},
  {part:"3",name:"Sessions and context",t:"The session",say:"So how does a conversation hold together, so it remembers the messages before it? Well, there is code that appends the messages, so each new message has the information from the prior messages. This thread of messages staying in one pipeline, that is a session.",dur:13.8,cam:()=>BP.desk,cd:2.4,board:'desk'},
  {part:"3",name:"Sessions and context",t:"Stack it",say:"Every time you send a message, the code stacks it on the earlier ones",dur:5.0,cam:()=>BP.desk,cd:0.6,board:'desk'},
  {part:"3",name:"Sessions and context",t:"Send it all again",say:"and sends the whole stack again.",dur:3.0,cam:()=>BP.sky,cd:2.4,board:'sky'},
  {part:"3",name:"Sessions and context",t:"Context",say:"Everything in that packet is what we call context, and it grows with every turn.",dur:6.0,cam:()=>BP.sky,cd:0.6,board:'sky',min:3.2},
- {part:"4",name:"How it knows you",t:"It already knows you",say:"So if Claude now has the memory from the session, how does Claude know who you are, even if you didn't tell it in that session?",dur:6.6,cam:screenPose,cd:2.4},
+ {part:"4",name:"How it knows you",t:"How does it know you?",say:"So if Claude now has the memory from the session, how does Claude know who you are, even if you didn't tell it in that session?",dur:6.6,cam:screenPose,cd:2.4},
  {part:"4",name:"How it knows you",t:"Already on top",say:"Before your first word, the app has already put something at the top of the packet:",dur:6.0,cam:()=>BP.sky,cd:2.4,board:'sky'},
  {part:"4",name:"How it knows you",t:"On every call",say:"instructions and notes about you, called the system context. It rides along on every call.",dur:6.0,cam:()=>BP.sky,cd:0.6,board:'sky'},
  {part:"4",name:"How it knows you",t:"A few plain files",say:"Early OpenClaw is a good example. At the start of each session it loaded a few plain text files:",dur:7.0,cam:()=>BP.desk,cd:2.4,board:'desk'},
@@ -557,7 +557,7 @@ function apply(s){
 let bi=0,t0=0,from=null,mode='step',held=false,started=false,lost=0,heldAt=null,voiceOn=true,speaking=false,film=false;const tgt=new V3();
 const gapOf=i=>/[.?!]["'’”]?\s*$/.test(beats[i].say||'.')?.34:.1, canSpeak='speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
 /* Recorded narration: one clip per beat in voice/, with its length in seconds. A beat with no clip falls back to the device voice. */
-const VOICE={b01:8.07,b02:6.4,b06:7.18,b07:12.36,b08:12.8,b10:7.37,b11:9.51,b12:14.71,b13:5.28,b14:8.07,b15:15.88,b16:3.66,b17:1.85,b18:4.73,b19:7.24,b20:4.21,b21:6.4,b22:6.35,b23:4.02,b24:4.02,b25:5.43,b26:3.66,b27:1.7,b28:4.86,b29:6.09,b30:5.51,b31:2.87,b32:4.21,b33:4.55};
+const VOICE={b01:6.35,b02:5.51,b06:5.09,b07:10.27,b08:11.1,b10:5.8,b11:7.78,b12:12.77,b13:4.83,b14:6.4,b15:13.22,b16:2.69,b17:1.75,b18:3.6,b19:6.3,b20:3.42,b21:5.2,b22:5.04,b23:2.46,b24:3.06,b25:3.94,b26:3.11,b27:1.52,b28:3.79,b29:4.44,b30:4.83,b31:2.17,b32:3.24,b33:3.76};
 const idOf=i=>beats[i].id, clips={};let clip=null;
 /* In a played run each beat lasts as long as its narration needs, within limits, and its picture is paced to fit. */
 const lenOf=i=>{const b=beats[i],v=VOICE[idOf(i)];return v?Math.max(clamp(v+.25,b.dur*.45,b.dur*2.2),b.min||0):(b.len||b.dur)};
