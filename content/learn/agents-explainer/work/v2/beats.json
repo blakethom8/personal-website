@@ -1,0 +1,732 @@
+[
+ {
+  "id": "b01",
+  "part": "1",
+  "part_name": "The clip",
+  "beat": 1,
+  "title": "The desk",
+  "say": "AI agents are more helpful than ever.",
+  "show": "wide and still, morning light. The laptop is the only dark shape.",
+  "sec": 3.0
+ },
+ {
+  "id": "b02",
+  "part": "1",
+  "part_name": "The clip",
+  "beat": 2,
+  "title": "Push in",
+  "say": "But to get the most out of them, it helps to know how they work, how they think, and which questions to ask.",
+  "show": "slow push-in until the screen nearly fills the frame. Claude is open, the cursor waiting.",
+  "sec": 9.0
+ },
+ {
+  "id": "b03",
+  "part": "1",
+  "part_name": "The clip",
+  "beat": 3,
+  "title": "The ask",
+  "say": "Watch this one. I ask Claude to find a contact I have not called in two weeks and give me talking points from their last month of sales.",
+  "show": "the screen fills the frame. The request types itself in time with the voice.",
+  "sec": 12.0
+ },
+ {
+  "id": "b04",
+  "part": "1",
+  "part_name": "The clip",
+  "beat": 4,
+  "title": "The work",
+  "say": "",
+  "show": "the CRM slides in beside Claude. Two tool calls tick by: find contacts, get sales history. A row lights up in the CRM as each one lands. Sound: two soft ticks.",
+  "sec": 5.0
+ },
+ {
+  "id": "b05",
+  "part": "1",
+  "part_name": "The clip",
+  "beat": 5,
+  "title": "The answer",
+  "say": "A minute later it has done it.",
+  "show": "the reply writes out: one contact, three talking points. The CRM shows the same contact and a month of sales.",
+  "sec": 3.0
+ },
+ {
+  "id": "b06",
+  "part": "1",
+  "part_name": "The clip",
+  "beat": 6,
+  "title": "Freeze",
+  "say": "Let's break down everything that just happened.",
+  "show": "freeze and dim. Four empty tags point at the ask, the tool calls, the link and the CRM. Each later part fills one in.",
+  "sec": 5.0
+ },
+ {
+  "id": "b07",
+  "part": "2",
+  "part_name": "A call and response",
+  "beat": 1,
+  "title": "Text in, text out",
+  "say": "Start with two facts. A language model takes text in and gives text out.",
+  "show": "the frozen clip slides away. A page of text goes into the brain; a different page comes out.",
+  "sec": 6.0
+ },
+ {
+  "id": "b08",
+  "part": "2",
+  "part_name": "A call and response",
+  "beat": 2,
+  "title": "Not on your computer",
+  "say": "And it does not live on your computer.",
+  "show": "pull back from the laptop. A wire leaves it, crosses the desk and runs out of the window.",
+  "sec": 3.0
+ },
+ {
+  "id": "b09",
+  "part": "2",
+  "part_name": "A call and response",
+  "beat": 3,
+  "title": "The brain",
+  "say": "It is a huge neural network running on chips in a data centre. Think of it as the brain.",
+  "show": "follow the wire into an aisle of servers. One chip lifts out, large. The network lights up above the racks.",
+  "sec": 8.0
+ },
+ {
+  "id": "b10",
+  "part": "2",
+  "part_name": "A call and response",
+  "beat": 4,
+  "title": "The message",
+  "say": "Your app talks to it through an API, which is just a structured message:",
+  "show": "back on the wire, side on. A card leaves the laptop and travels toward the servers.",
+  "sec": 6.0
+ },
+ {
+  "id": "b11",
+  "part": "2",
+  "part_name": "A call and response",
+  "beat": 5,
+  "title": "Inside the message",
+  "say": "your words, plus a few rules so the call and the response line up.",
+  "show": "the card stops and opens. Your words light up in the middle; the fields around them are the rules.",
+  "sec": 6.0
+ },
+ {
+  "id": "b12",
+  "part": "2",
+  "part_name": "A call and response",
+  "beat": 6,
+  "title": "Out and back",
+  "say": "One message goes out. One comes back.",
+  "show": "wide again: laptop, wire, servers. One card goes out, one returns. The tag on the link from the opening now reads \"API call\".",
+  "sec": 4.0
+ },
+ {
+  "id": "b13",
+  "part": "3",
+  "part_name": "Sessions and context",
+  "beat": 1,
+  "title": "A blank slate",
+  "say": "Here is the confusing part. Each call knows nothing about the one before it.",
+  "show": "a second card heads down the wire. The first has already faded. The shelf above the brain is empty.",
+  "sec": 6.0
+ },
+ {
+  "id": "b14",
+  "part": "3",
+  "part_name": "Sessions and context",
+  "beat": 2,
+  "title": "Only the packet",
+  "say": "The brain sees only what is inside that one packet.",
+  "show": "the room dims. One cone of light falls from the brain onto the card. The earlier cards sit outside it, unseen.",
+  "sec": 4.0
+ },
+ {
+  "id": "b15",
+  "part": "3",
+  "part_name": "Sessions and context",
+  "beat": 3,
+  "title": "The session",
+  "say": "So how does a conversation hold together? The app keeps the history for you. That is a session.",
+  "show": "back to the laptop. Every message and reply files into a tray beside it, in order. The tray gets its label: session.",
+  "sec": 7.0
+ },
+ {
+  "id": "b16",
+  "part": "3",
+  "part_name": "Sessions and context",
+  "beat": 4,
+  "title": "Stack it",
+  "say": "Every time you send a message, the code stacks it on the earlier ones",
+  "show": "the cards rise out of the tray into one stack. A new message slides in at the bottom.",
+  "sec": 5.0
+ },
+ {
+  "id": "b17",
+  "part": "3",
+  "part_name": "Sessions and context",
+  "beat": 5,
+  "title": "Send it all again",
+  "say": "and sends the whole stack again.",
+  "show": "three calls on the wire, each packet taller than the last. Earlier cards are grey, sent again; only the newest is bright.",
+  "sec": 3.0
+ },
+ {
+  "id": "b18",
+  "part": "3",
+  "part_name": "Sessions and context",
+  "beat": 6,
+  "title": "Context",
+  "say": "Everything in that packet is what we call context, and it grows with every turn.",
+  "show": "a bracket closes around the whole stack and is tagged \"context\". Bars rise beside it, one per turn. The tag on the ask from the opening now reads \"the newest line of the context\".",
+  "sec": 6.0
+ },
+ {
+  "id": "b19",
+  "part": "4",
+  "part_name": "How it knows you",
+  "beat": 1,
+  "title": "It already knows you",
+  "say": "So how does Claude know who you are?",
+  "show": "a fresh chat, nothing typed yet. The greeting already has your name in it. A ring closes on the name.",
+  "sec": 3.0
+ },
+ {
+  "id": "b20",
+  "part": "4",
+  "part_name": "How it knows you",
+  "beat": 2,
+  "title": "Already on top",
+  "say": "Before your first word, the app has already put something at the top of the packet:",
+  "show": "the packet from part 3, empty. The message slots are blank, but one block is already sitting at the top.",
+  "sec": 6.0
+ },
+ {
+  "id": "b21",
+  "part": "4",
+  "part_name": "How it knows you",
+  "beat": 3,
+  "title": "On every call",
+  "say": "instructions and notes about you, called the system context. It rides along on every call.",
+  "show": "the three growing packets again, each now with the same dark block on top. It gets its tag: system context.",
+  "sec": 6.0
+ },
+ {
+  "id": "b22",
+  "part": "4",
+  "part_name": "How it knows you",
+  "beat": 4,
+  "title": "A few plain files",
+  "say": "Early OpenClaw is a good example. At the start of each session it loaded a few plain text files:",
+  "show": "on the desk, a folder opens and three sheets rise out of it.",
+  "sec": 7.0
+ },
+ {
+  "id": "b23",
+  "part": "4",
+  "part_name": "How it knows you",
+  "beat": 5,
+  "title": "Who, how, what",
+  "say": "who the user is, how to behave, what to remember.",
+  "show": "the sheets lie flat, one per phrase: USER.md, INSTRUCTIONS.md, MEMORY.md. Each is ordinary written notes: a heading and a few lines.",
+  "sec": 4.0
+ },
+ {
+  "id": "b24",
+  "part": "4",
+  "part_name": "How it knows you",
+  "beat": 6,
+  "title": "Same brain, different assistant",
+  "say": "Change the files and the same brain behaves like a different assistant.",
+  "show": "two folders feed the one brain. Two replies come out, visibly different in tone.",
+  "sec": 5.0
+ },
+ {
+  "id": "b25",
+  "part": "5a",
+  "part_name": "The harness",
+  "beat": 1,
+  "title": "Something else",
+  "say": "If the model is only the brain, something else is doing all this stacking and sending.",
+  "show": "the stack, the gear from part 3, the brain. A ring closes on the gear: what is it?",
+  "sec": 7.0
+ },
+ {
+  "id": "b26",
+  "part": "5a",
+  "part_name": "The harness",
+  "beat": 2,
+  "title": "Ordinary code",
+  "say": "That something is ordinary code, separate from the brain.",
+  "show": "the gear opens into a window of plain code. A dashed line keeps it clearly apart from the brain.",
+  "sec": 4.0
+ },
+ {
+  "id": "b27",
+  "part": "5a",
+  "part_name": "The harness",
+  "beat": 3,
+  "title": "The harness",
+  "say": "We call it the harness.",
+  "show": "a shell closes around the tray, the stack and the notes folder: everything from parts 3 and 4. One wire leaves it for the brain. It gets its tag: harness.",
+  "sec": 3.0
+ },
+ {
+  "id": "b28",
+  "part": "5a",
+  "part_name": "The harness",
+  "beat": 4,
+  "title": "All of them",
+  "say": "And it is not looking after one conversation. It is looking after all of them.",
+  "show": "inside the harness, the one tray becomes a row of trays, each holding a different number of cards. One gear serves them all.",
+  "sec": 6.0
+ },
+ {
+  "id": "b29",
+  "part": "5a",
+  "part_name": "The harness",
+  "beat": 5,
+  "title": "Each chat is a session",
+  "say": "Every chat in your sidebar is its own session: the same notes on top, its own history underneath.",
+  "show": "the app window beside the harness. Each chat in the sidebar links to its own stack. The dark block on top is the same on all three; the messages under it are not.",
+  "sec": 7.0
+ },
+ {
+  "id": "b30",
+  "part": "5a",
+  "part_name": "The harness",
+  "beat": 6,
+  "title": "Only that stack",
+  "say": "Open one, and the harness pulls that stack, and only that stack, to send with your next message.",
+  "show": "click the second chat. Its messages fill the window. In the harness its stack lifts out and goes to the brain; the others stay where they are.",
+  "sec": 8.0
+ },
+ {
+  "id": "b31",
+  "part": "5b",
+  "part_name": "Where the harness runs",
+  "beat": 1,
+  "title": "It has to run somewhere",
+  "say": "Like any code, the harness has to run somewhere.",
+  "show": "the harness lifts and hovers. Two empty outlines wait for it: one in a laptop, one in the cloud.",
+  "sec": 4.0
+ },
+ {
+  "id": "b32",
+  "part": "5b",
+  "part_name": "Where the harness runs",
+  "beat": 2,
+  "title": "Two places",
+  "say": "It might be on a server in the cloud. It might be an app on your own computer.",
+  "show": "side by side. Left: the harness sits in the cloud and your laptop only talks to it. Right: the harness sits inside your laptop. The brain is far away in both.",
+  "sec": 7.0
+ },
+ {
+  "id": "b33",
+  "part": "5b",
+  "part_name": "Where the harness runs",
+  "beat": 3,
+  "title": "Hold on to that",
+  "say": "Hold on to that. Where it runs turns out to matter a lot, and we will come back to it.",
+  "show": "the two options shrink onto a card pinned above the desk. Back to the wide desk. Part 10 takes the card down again.",
+  "sec": 7.0
+ },
+ {
+  "id": "b34",
+  "part": "6a",
+  "part_name": "How text takes action: the counter",
+  "beat": 1,
+  "title": "Only text",
+  "say": "Everything so far is text. So how does an agent do anything?",
+  "show": "the brain puts out a page of text. The CRM sits on the far side of a line the page cannot cross.",
+  "sec": 5.0
+ },
+ {
+  "id": "b35",
+  "part": "6a",
+  "part_name": "How text takes action: the counter",
+  "beat": 2,
+  "title": "A tool call",
+  "say": "With a tool call, which is still just text: a structured message whose fields are handed to another program to run.",
+  "show": "the page folds into a ticket with named fields. The ticket passes to a separate program.",
+  "sec": 8.0
+ },
+ {
+  "id": "b36",
+  "part": "6a",
+  "part_name": "How text takes action: the counter",
+  "beat": 3,
+  "title": "The counter",
+  "say": "Think of ordering at a counter. There is a menu. You pick from it.",
+  "show": "cut to a counter. A menu board on the wall; one line lights up. An order pad and pencil wait.",
+  "sec": 5.0
+ },
+ {
+  "id": "b37",
+  "part": "6a",
+  "part_name": "How text takes action: the counter",
+  "beat": 4,
+  "title": "The kitchen",
+  "say": "The order goes to the kitchen, where the real work happens,",
+  "show": "the ticket clips onto the rail in the hatch. Behind it a pan is on the flame.",
+  "sec": 4.0
+ },
+ {
+  "id": "b38",
+  "part": "6a",
+  "part_name": "How text takes action: the counter",
+  "beat": 5,
+  "title": "The meal",
+  "say": "and a finished meal comes back.",
+  "show": "a covered plate lands on the sill. The bell rings. The ticket is spiked, done.",
+  "sec": 3.0
+ },
+ {
+  "id": "b39",
+  "part": "6a",
+  "part_name": "How text takes action: the counter",
+  "beat": 6,
+  "title": "It never cooks",
+  "say": "The brain reads the menu and writes the order. It never cooks.",
+  "show": "the same scene with the brain at the counter and four tags: menu is the tool list, ticket is the tool call, kitchen is another system, plate is the result.",
+  "sec": 5.0
+ },
+ {
+  "id": "b40",
+  "part": "6b",
+  "part_name": "How text takes action: the CRM",
+  "beat": 1,
+  "title": "A different machine",
+  "say": "Take the CRM from the opening. It lives on a different machine",
+  "show": "three things apart: your laptop with the harness, the brain, and the CRM on a machine of its own.",
+  "sec": 5.0
+ },
+ {
+  "id": "b41",
+  "part": "6b",
+  "part_name": "How text takes action: the CRM",
+  "beat": 2,
+  "title": "Three tools",
+  "say": "and offers three tools: find contacts, get sales history, and log a call.",
+  "show": "the CRM hangs out its menu: three rows, one per tool.",
+  "sec": 5.0
+ },
+ {
+  "id": "b42",
+  "part": "6b",
+  "part_name": "How text takes action: the CRM",
+  "beat": 3,
+  "title": "Inputs",
+  "say": "Each needs inputs, like a name, a date and a note.",
+  "show": "\"log a call\" opens into a form with three empty fields.",
+  "sec": 4.0
+ },
+ {
+  "id": "b43",
+  "part": "6b",
+  "part_name": "How text takes action: the CRM",
+  "beat": 4,
+  "title": "The brain fills it in",
+  "say": "When I ask Claude to log today's call, the brain reads the tools, fills in the fields and writes the request. That is all it does.",
+  "show": "the fields fill one by one. The brain stops at the edge of the form.",
+  "sec": 10.0
+ },
+ {
+  "id": "b44",
+  "part": "6b",
+  "part_name": "How text takes action: the CRM",
+  "beat": 5,
+  "title": "The harness sends it",
+  "say": "The harness sends it.",
+  "show": "the harness takes the ticket and puts it on the wire to the CRM.",
+  "sec": 2.0
+ },
+ {
+  "id": "b45",
+  "part": "6b",
+  "part_name": "How text takes action: the CRM",
+  "beat": 6,
+  "title": "The result comes back",
+  "say": "The CRM does the work, and the result comes back as text.",
+  "show": "a new row appears in the CRM. A result card travels back and lands on the stack. Two tags from the opening fill in: tool call, and another system.",
+  "sec": 5.0
+ },
+ {
+  "id": "b46",
+  "part": "7",
+  "part_name": "The tool menu",
+  "beat": 1,
+  "title": "The harness tells it",
+  "say": "How does Claude know which tools exist? The harness tells it.",
+  "show": "the harness holds out the menu from part 6 and passes it toward the brain.",
+  "sec": 4.0
+ },
+ {
+  "id": "b47",
+  "part": "7",
+  "part_name": "The tool menu",
+  "beat": 2,
+  "title": "In the system context",
+  "say": "The tool list sits in the system context, so it goes out with every call,",
+  "show": "the menu drops into the dark block on top of the stack, beside the notes from part 4. Same block, one more thing in it.",
+  "sec": 6.0
+ },
+ {
+  "id": "b48",
+  "part": "7",
+  "part_name": "The tool menu",
+  "beat": 3,
+  "title": "A plain list",
+  "say": "as a plain list of options with a description each.",
+  "show": "close on the list. No icons, no buttons: a name and a line of description per tool. It is just more text.",
+  "sec": 4.0
+ },
+ {
+  "id": "b49",
+  "part": "7",
+  "part_name": "The tool menu",
+  "beat": 4,
+  "title": "Looking down the list",
+  "say": "For every request the brain looks down the list and decides whether one fits.",
+  "show": "a request arrives. A pointer steps down the list, passes two rows and stops on the third, which lights up.",
+  "sec": 6.0
+ },
+ {
+  "id": "b50",
+  "part": "7",
+  "part_name": "The tool menu",
+  "beat": 5,
+  "title": "Too many, too alike",
+  "say": "Long lists cause trouble. If two tools look alike, it may pick the wrong one.",
+  "show": "the list grows until it runs off the frame. Two near-identical rows light up together and the request forks between them.",
+  "sec": 6.0
+ },
+ {
+  "id": "b51",
+  "part": "7",
+  "part_name": "The tool menu",
+  "beat": 6,
+  "title": "No match",
+  "say": "If your request is vague and matches no description, it may not use a tool at all.",
+  "show": "a fuzzy request arrives. The pointer runs down the whole list and nothing lights. The brain answers in plain text and the tools sit unused.",
+  "sec": 7.0
+ },
+ {
+  "id": "b52",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 1,
+  "title": "From one call to a loop",
+  "say": "One tool call is useful. The real power is the loop.",
+  "show": "on one side, the single order from part 6: out once, back once. On the other, the same pieces bent into a ring, brain at the top and harness at the bottom.",
+  "sec": 4.0
+ },
+ {
+  "id": "b53",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 2,
+  "title": "Two jobs in one ask",
+  "say": "Go back to my request: find a contact I have not called in two weeks, then give me talking points. No single tool does that.",
+  "show": "the request from the opening. Its two halves light in two colours and point at two different tools on the menu.",
+  "sec": 10.0
+ },
+ {
+  "id": "b54",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 3,
+  "title": "First tool",
+  "say": "So the brain asks for the first tool: find contacts.",
+  "show": "on the ring, the brain sends an order down to the harness. The first of three dots lights.",
+  "sec": 4.0
+ },
+ {
+  "id": "b55",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 4,
+  "title": "Run it, stack it",
+  "say": "The harness runs it and puts the result on the stack.",
+  "show": "the harness goes out to the CRM and back. The result drops onto the bottom of the stack.",
+  "sec": 4.0
+ },
+ {
+  "id": "b56",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 5,
+  "title": "Read again, next tool",
+  "say": "The brain reads the stack again and asks for the next tool: get that contact's sales.",
+  "show": "the taller stack travels up to the brain. A second order comes down. The second dot lights.",
+  "sec": 6.0
+ },
+ {
+  "id": "b57",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 6,
+  "title": "Stack it again",
+  "say": "That result goes on the stack too.",
+  "show": "out to the CRM and back once more. The stack is now six cards.",
+  "sec": 3.0
+ },
+ {
+  "id": "b58",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 7,
+  "title": "Answer and stop",
+  "say": "Now it has what it needs, so it writes the answer and stops.",
+  "show": "the stack goes up a third time. No order comes down. A page of plain text leaves the ring for the screen. The third dot lights and the ring goes quiet.",
+  "sec": 5.0
+ },
+ {
+  "id": "b59",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 8,
+  "title": "Three full calls",
+  "say": "Each step is a full call and response, and each one sends the whole stack.",
+  "show": "the three calls side by side on the wire: two cards, then four, then six. Earlier cards are grey, sent again.",
+  "sec": 6.0
+ },
+ {
+  "id": "b60",
+  "part": "8",
+  "part_name": "The loop",
+  "beat": 9,
+  "title": "Who does what",
+  "say": "The brain decides the next step. The harness does the running. The loop ends when the brain replies in plain words instead of asking for a tool.",
+  "show": "the ring with two tags, \"decides\" on the brain and \"runs\" on the harness. At the brain the way forks: an order goes round again; plain words leave the ring and it stops.",
+  "sec": 11.0
+ },
+ {
+  "id": "b61",
+  "part": "9",
+  "part_name": "Claude Code",
+  "beat": 1,
+  "title": "Claude Code",
+  "say": "Now Claude Code.",
+  "show": "the same laptop on the same desk, but the chat window is gone. A terminal is open, cursor blinking.",
+  "sec": 2.0
+ },
+ {
+  "id": "b62",
+  "part": "9",
+  "part_name": "Claude Code",
+  "beat": 2,
+  "title": "Code is text",
+  "say": "Code is just text files,",
+  "show": "a folder of files. One opens: lines of plain text, like the notes files from part 4.",
+  "sec": 2.0
+ },
+ {
+  "id": "b63",
+  "part": "9",
+  "part_name": "Claude Code",
+  "beat": 3,
+  "title": "A few tools",
+  "say": "so building an app takes only a few tools: create, edit, find and move files, and run commands.",
+  "show": "the tool menu again, now five rows. Each lights as it is named.",
+  "sec": 7.0
+ },
+ {
+  "id": "b64",
+  "part": "9",
+  "part_name": "Claude Code",
+  "beat": 4,
+  "title": "Words from the brain",
+  "say": "The words come from the brain.",
+  "show": "a page of code travels down the wire from the brain, far away, to the laptop.",
+  "sec": 2.0
+ },
+ {
+  "id": "b65",
+  "part": "9",
+  "part_name": "Claude Code",
+  "beat": 5,
+  "title": "Files on your machine",
+  "say": "The files are made on your machine, one loop after another.",
+  "show": "inside the dashed edge of your machine, the loop turns and the file tree grows a file at a time. An app window fills in beside it.",
+  "sec": 4.0
+ },
+ {
+  "id": "b66",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 1,
+  "title": "Three setups",
+  "say": "Now put it together. Three setups, same brain.",
+  "show": "the card pinned up in part 5 comes off the wall and opens into three panels, all wired to the one brain.",
+  "sec": 3.0
+ },
+ {
+  "id": "b67",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 2,
+  "title": "A chat in the cloud",
+  "say": "One: a chat in the cloud with very little computer behind it. It can mostly just talk.",
+  "show": "panel one. The harness sits in the cloud. A dashed line shows its reach: a page of text and nothing else. The place where a computer would be is empty.",
+  "sec": 7.0
+ },
+ {
+  "id": "b68",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 3,
+  "title": "Its own computer",
+  "say": "Two: a cloud session where the agent has its own computer, a clean Linux machine. It can run code and build things,",
+  "show": "panel two. A machine with a terminal appears beside the harness and the reach widens to take it in. Files appear on it and an app comes out.",
+  "sec": 8.0
+ },
+ {
+  "id": "b69",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 4,
+  "title": "Not your files",
+  "say": "but it sees none of your files.",
+  "show": "your laptop, with your folders and documents, on the near side of a line. The cloud machine reaches toward it and is stopped.",
+  "sec": 3.0
+ },
+ {
+  "id": "b70",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 5,
+  "title": "On your computer",
+  "say": "Three: an agent on your own computer. It can reach everything you can,",
+  "show": "panel three. The harness is inside your laptop and the reach runs right round the screen: folders, documents, mail, the CRM, the terminal.",
+  "sec": 5.0
+ },
+ {
+  "id": "b71",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 6,
+  "title": "Useful, and careful",
+  "say": "which makes it the most useful and the one to be most careful with.",
+  "show": "between the harness and your files a prompt appears with two buttons: allow, or don't. A lock sits on the folder until you choose.",
+  "sec": 5.0
+ },
+ {
+  "id": "b72",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 7,
+  "title": "Same brain",
+  "say": "Same brain each time. What changes is where the harness runs and what it can touch.",
+  "show": "the three side by side. One band runs across three identical brains. Under each, the harness in its place and a bar for its reach: short, longer, longest.",
+  "sec": 6.0
+ },
+ {
+  "id": "b73",
+  "part": "10",
+  "part_name": "Three setups",
+  "beat": 8,
+  "title": "Watch it again",
+  "say": "Now watch the opening clip again.",
+  "show": "the opening clip replays. The four tags from the freeze are all filled in now: context, tool call, API call, another system.",
+  "sec": 3.0
+ }
+]

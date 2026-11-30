@@ -1,11 +1,12 @@
 """Generate the narration for the desk build, one MP3 per beat, with ElevenLabs.
 
-usage: ELEVENLABS_API_KEY=... python3 make-voice.py <outDir> [--voice ID] [--model ID] [--only b01,b02] [--dry]
+usage: ELEVENLABS_API_KEY=... python3 make-voice.py <outDir> [--voice ID] [--model ID] [--speed 1.15] [--parts 1,2,3] [--only b01,b02] [--dry]
 
-Reads narration.json beside this file. Writes <outDir>/<id>.mp3 and <outDir>/<id>.json (character timings),
+Reads beats.json beside this file (the "say" of each beat; the beat sheet is where it gets edited). Writes <outDir>/<id>.mp3 and <outDir>/<id>.json (character timings),
 plus <outDir>/manifest.json with each clip's length. The key comes from the environment and is never printed.
 Each call sends the lines before and after as context, so the voice carries across beats.
-It never overwrites an existing clip: delete a clip to make it again. This is a paid call, billed per character.
+A clip is kept when its words and speed have not changed, and made again when they have, so after an edit to
+beats.json only the edited beats are sent. This is a paid call, billed per character.
 """
 import base64, json, os, sys, urllib.request, urllib.error
 from pathlib import Path
@@ -28,22 +29,28 @@ def main():
     only = set((arg("--only") or "").split(",")) - {""}
     dry = "--dry" in sys.argv
     key = os.environ.get("ELEVENLABS_API_KEY", "")
-    beats = json.loads((HERE / "narration.json").read_text())
+    speed = float(arg("--speed", "1.0"))          # ElevenLabs takes 0.7 to 1.2
+    parts = set((arg("--parts") or "").split(",")) - {""}
+    beats = json.loads((HERE / "beats.json").read_text())
+    if parts:
+        beats = [b for b in beats if b["part"] in parts]
     spoken = [b for b in beats if b["say"]]
     chars = 0
     for i, b in enumerate(spoken):
         if only and b["id"] not in only:
             continue
         mp3 = out / f"{b['id']}.mp3"
-        if mp3.exists():
-            print(b["id"], "exists, kept"); continue
+        stamp = out / f"{b['id']}.txt"
+        want = f"{voice}|{model}|{speed}|{b['say']}"
+        if mp3.exists() and stamp.exists() and stamp.read_text() == want:
+            continue
         chars += len(b["say"])
         if dry:
             print(b["id"], len(b["say"]), "characters (dry run)"); continue
         if not key:
             sys.exit("ELEVENLABS_API_KEY is not set")
         body = {"text": b["say"], "model_id": model,
-                "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": True}}
+                "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": True, "speed": speed}}
         if i > 0: body["previous_text"] = spoken[i - 1]["say"]
         if i + 1 < len(spoken): body["next_text"] = spoken[i + 1]["say"]
         req = urllib.request.Request(
@@ -58,6 +65,7 @@ def main():
         mp3.write_bytes(base64.b64decode(d["audio_base64"]))
         al = d.get("alignment") or {}
         (out / f"{b['id']}.json").write_text(json.dumps(al))
+        stamp.write_text(want)
         end = (al.get("character_end_times_seconds") or [0])[-1]
         print(b["id"], f"{end:.2f}s", len(b["say"]), "characters")
     manifest = {}
