@@ -280,6 +280,36 @@
   "sec": 8.0
  },
  {
+  "id": "b74",
+  "part": "5c",
+  "part_name": "Messaging platform",
+  "beat": 1,
+  "title": "Many ways in",
+  "say": "And those conversations do not all start in the same place. One might come from the chat app, another from a team channel, another from a text message.",
+  "show": "Three messaging platforms on the left, each sending a message that looks different: a chat app, a team channel, a text message. All three head for the harness.",
+  "sec": 7.0
+ },
+ {
+  "id": "b75",
+  "part": "5c",
+  "part_name": "Messaging platform",
+  "beat": 2,
+  "title": "One shape out",
+  "say": "The harness takes each of those messages and puts it into the same structure: the notes on top, that conversation's history, and the new message.",
+  "show": "Inside the harness each message lands on its own stack, and every stack has the same shape. Identical packets leave for the brain.",
+  "sec": 8.0
+ },
+ {
+  "id": "b76",
+  "part": "5c",
+  "part_name": "Messaging platform",
+  "beat": 3,
+  "title": "All the brain sees",
+  "say": "The brain never sees where a message came from. It only ever sees the packet.",
+  "show": "The platforms dim. One packet is held up between the harness and the brain, its three layers named.",
+  "sec": 4.5
+ },
+ {
   "id": "b31",
   "part": "5b",
   "part_name": "Where the harness runs",

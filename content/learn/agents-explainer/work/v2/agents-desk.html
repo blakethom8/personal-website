@@ -27,7 +27,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
 .bar span{white-space:nowrap;transition:color .4s}
 .bar span.on{color:var(--clay);font-weight:600}
 .bar span.todo{opacity:.45}
-@media (max-width:1180px){.bar span:not(.on){display:none}}
+@media (max-width:1100px){.bar span:not(.on){display:none}}
 .foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;
   padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
 .cap{flex:1 1 420px;min-width:0;max-width:680px;background:var(--panel);border-radius:14px;padding:16px 20px 18px;box-shadow:0 8px 30px rgba(42,36,32,.14);pointer-events:auto;cursor:default}
@@ -74,7 +74,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);overflow:h
   <div class="start" id="start">
     <div class="card">
       <h1>How do AI agents work?</h1>
-      <p>Parts 1 to 5 of 10, about three minutes. Play it through with narration, or step through one beat at a time.</p>
+      <p>The first five chapters of seven, a little over three minutes. Play it through with narration, or step through one beat at a time.</p>
       <div class="row">
         <button class="go" id="sPlay" type="button">&#9654; Play with narration</button>
         <button id="sStep" type="button">Step through</button>
@@ -440,6 +440,29 @@ BD[31]=(g,u)=>{const a=E(seg(u,.2,.9)),b=E(seg(u,2.6,3.3));g.strokeStyle='rgba(4
   g.save();g.globalAlpha=a;T(g,'In the cloud',480,150,'700 46px '+DISP,C.ink,'center');g.strokeStyle=C.navy;g.lineWidth=7;g.beginPath();g.moveTo(480,370);g.lineTo(480,470);g.stroke();brainDisc(g,480,290,90);cloud(g,270,410,440);hbox(g,400,540,170,100);
   g.strokeStyle=C.clay;g.lineWidth=7;g.beginPath();g.moveTo(300,790);g.quadraticCurveTo(320,720,400,670);g.stroke();laptop(g,120,790,230);T(g,'your laptop only talks to it',620,880,'400 28px '+SANS,C.ink,'center');g.restore();
   g.save();g.globalAlpha=b;T(g,'On your computer',1440,150,'700 46px '+DISP,C.ink,'center');g.strokeStyle=C.navy;g.lineWidth=7;g.beginPath();g.moveTo(1440,370);g.lineTo(1440,560);g.stroke();brainDisc(g,1440,290,90);laptop(g,1210,560,460,(x,y,w,h)=>hbox(g,x+w*.3,y+h*.28,w*.4,h*.44));T(g,'it runs beside your files',1440,960,'400 28px '+SANS,C.ink,'center');g.restore()};
+/* messaging platforms: three ways a message can arrive */
+const CHN=[['app','chat app',C.clay,'Find a contact I have not called…'],['team','team channel',C.navy,'@agent pull the Q3 numbers'],['text','text message',C.teal,'Running late, move my 2pm']];
+function chIcon(g,x,y,w,kind){const h=w*.7;sh(g,true);g.fillStyle=kind==='app'?C.dark:'#fffaf1';rr(g,x,y,w,h,w*.08);g.fill();sh(g,false);g.strokeStyle=C.ink;g.lineWidth=4;g.stroke();
+  if(kind==='app'){g.fillStyle=C.clay;rr(g,x+w*.42,y+h*.16,w*.48,h*.2,h*.08);g.fill();g.fillStyle='#3a4352';rr(g,x+w*.1,y+h*.44,w*.56,h*.2,h*.08);g.fill();g.fillStyle=C.clay;rr(g,x+w*.5,y+h*.7,w*.4,h*.16,h*.07);g.fill()}
+  else if(kind==='team'){g.save();rr(g,x,y,w,h,w*.08);g.clip();g.fillStyle=C.navy;g.fillRect(x,y,w*.26,h);g.restore();g.strokeStyle=C.ink;g.lineWidth=4;rr(g,x,y,w,h,w*.08);g.stroke();T(g,'#',x+w*.13,y+h*.36,'700 '+Math.round(h*.3)+'px '+SANS,'#fff','center');
+    g.fillStyle='rgba(42,36,32,.55)';[.22,.46,.7].forEach((f,i)=>{rr(g,x+w*.34,y+h*f,w*(.5-i*.08),h*.1,h*.05);g.fill()})}
+  else{g.fillStyle=C.dark;rr(g,x+w*.34,y+h*.08,w*.32,h*.84,w*.05);g.fill();g.fillStyle=C.teal;rr(g,x+w*.39,y+h*.24,w*.2,h*.16,h*.06);g.fill();g.fillStyle='#fffaf1';rr(g,x+w*.43,y+h*.5,w*.18,h*.14,h*.06);g.fill()}}
+function msgChip(g,x,y,c){g.font='500 24px '+SANS;const w=g.measureText(c[3]).width+40;sh(g,true);g.fillStyle=c[0]==='team'?'#fffaf1':c[2];rr(g,x,y,w,50,c[0]==='team'?8:25);g.fill();sh(g,false);if(c[0]==='team'){g.strokeStyle=C.navy;g.lineWidth=4;g.stroke()}g.fillStyle=c[0]==='team'?C.ink:'#fff';g.fillText(c[3],x+20,y+33)}
+BD[33]=(g,u)=>{g.strokeStyle=C.clay;g.lineWidth=8;g.beginPath();g.moveTo(1440,540);g.lineTo(1570,540);g.stroke();brainDisc(g,1700,540,130);shell(g,960,250,480,580,1,'the harness');gear(g,1200,540,110,u*.8);
+  CHN.forEach((c,i)=>{const a=E(seg(u,.3+i*.9,.9+i*.9)),y=140+i*285;if(a<=0)return;g.save();g.globalAlpha=a;chIcon(g,90,y,260,c[0]);T(g,c[1],220,y+222,'600 28px '+SANS,C.ink,'center');g.restore();arrow(g,370,y+90,940,470+i*70,c[2],a*.45,[14,12]);
+    const k=E(seg(u,.9+i*.9,2.3+i*.9));if(k>0){g.save();g.globalAlpha=Math.min(1,k*5);msgChip(g,lerp(380,640,k),lerp(y+66,445+i*70,k),c);g.restore()}})};
+BD[34]=(g,u)=>{g.strokeStyle=C.clay;g.lineWidth=8;g.beginPath();g.moveTo(1300,540);g.lineTo(1570,540);g.stroke();brainDisc(g,1700,540,130);
+  CHN.forEach((c,i)=>{const y=190+i*250;chIcon(g,60,y,200,c[0]);arrow(g,280,y+70,510,y+70,c[2],1)});shell(g,540,150,760,800,1,'the harness');
+  CHN.forEach((c,i)=>{const a=E(seg(u,.4+i*.6,1+i*.6)),y=200+i*250;if(a<=0)return;g.save();g.globalAlpha=a;g.fillStyle=c[2];g.beginPath();g.arc(586,y+60,12,0,7);g.fill();row(g,616,y+28,150,64,'sys','notes',1);row(g,776,y+28,230,64,'dim','history',1);row(g,1016,y+28,250,64,'new','new message',1);g.restore();
+    const k=E(seg(u,2.6+i*.5,3.8+i*.5));if(k>0&&k<1){const x=lerp(1290,1540,k),yy=lerp(y+44,524,k);g.save();g.globalAlpha=1-seg(k,.8,1);row(g,x,yy,26,30,'sys','',1);row(g,x+30,yy,40,30,'dim','',1);row(g,x+74,yy,44,30,'new','',1);g.restore()}});
+  tag(g,920,990,'the same structure, every time',C.mustard,seg(u,2,2.6),true)};
+BD[35]=(g,u)=>{g.save();g.globalAlpha=.3;CHN.forEach((c,i)=>chIcon(g,50,200+i*250,180,c[0]));g.restore();shell(g,300,330,300,420,1,'the harness');gear(g,450,540,76,u*.8);
+  const X=800,W=520;g.strokeStyle='rgba(42,36,32,.45)';g.lineWidth=4;rr(g,X-22,358,W+44,364,26);g.stroke();stack(g,X,380,W,96,[['sys','notes on top',1],['dim','this conversation’s history',1],['new','the new message',1]],14);tag(g,X+W/2,330,'the packet',C.mustard,seg(u,.4,1),true);
+  arrow(g,610,540,X-40,540,C.clay,1);arrow(g,X+W+40,540,1548,540,C.clay,1);brainDisc(g,1700,540,130);tag(g,1700,740,'all it sees',C.teal,seg(u,1.4,2))};
+/* the three platforms as small cards over the desk, for the overview */
+const chG=new THREE.Group();scene.add(chG);
+CHN.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.78,.56),new THREE.MeshBasicMaterial({map:texOf(300,216,(g,w,h)=>chIcon(g,10,6,280,c[0])),transparent:true,toneMapped:false,depthWrite:false,fog:false}));m.position.set(-.95+i*1.0,2.2+(i===1?.12:0),.7);m.renderOrder=5;chG.add(m)});chG.visible=false;
+
 /* the card that gets pinned up at the end of part 5 */
 const pinTex=texOf(512,340,(g,w,h)=>{g.fillStyle='#fffaf1';g.fillRect(0,0,w,h);g.strokeStyle='rgba(42,36,32,.3)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);T(g,'Where the harness runs',w/2,60,'600 30px '+SANS,C.ink,'center');cloud(g,40,90,190);hbox(g,96,150,80,48);laptop(g,300,130,150,(x,y,ww,hh)=>hbox(g,x+ww*.28,y+hh*.24,ww*.44,hh*.5));T(g,'cloud',135,290,'500 26px '+SANS,C.ink,'center');T(g,'your computer',375,290,'500 26px '+SANS,C.ink,'center')});
 const pinCard=new THREE.Mesh(new THREE.PlaneGeometry(.52,.345),new THREE.MeshStandardMaterial({map:pinTex,roughness:.9}));pinCard.position.set(.32,1.98,-1.238);pinCard.rotation.z=-.04;pinCard.castShadow=true;room.add(pinCard);
@@ -452,7 +475,7 @@ function label(id,text,cls,pos){const el=document.createElement('div');el.classN
 label('in','text in','clay',[-.62,1.755,.34]); label('out','text out','teal',[.62,1.755,.34]); label('model','the model','navy',[0,1.795,.34]);
 label('brain','the brain','teal',[10.95,2.2,0]); label('chip','runs on chips, in a data centre','navy',[8.75,1.42,-.36]);
 label('words','your message','mustard',[5.46,1.56,.1]); label('rules','settings and inputs','navy',[5.5,1.95,.1]);
-label('zmodel','language model','teal',[10.0,2.75,0]); label('zharn','agent harness','mustard',[5.4,2.15,0]); label('zplat','messaging platform','clay',[.1,2.85,0]);
+label('zmodel','language model','teal',[10.0,2.75,0]); label('zharn','agent harness','mustard',[5.4,2.15,0]); label('zplat','messaging platform','clay',[.05,3.0,0]);
 label('labs','different labs, different models','navy',[10.95,2.2,0]); label('noact','text only: it cannot act by itself','clay',[9.6,2.62,0]);
 label('api','API call','clay',[5.4,.92,.1]); label('far','not on your computer','navy',[2.2,1.72,-.2]);
 const tmp=new V3();
@@ -504,18 +527,22 @@ const SC=[
  {part:"5b",name:"Where the harness runs",t:"It has to run somewhere",say:"Like any code, the harness has to run somewhere.",dur:4.0,cam:()=>BP.sky,cd:0.6,board:'sky',min:3.0},
  {part:"5b",name:"Where the harness runs",t:"Two places",say:"It might be on a server in the cloud. It might be an app on your own computer.",dur:7.0,cam:()=>BP.sky,cd:0.6,board:'sky',min:5.0},
  {part:"5b",name:"Where the harness runs",t:"Hold on to that",say:"Hold on to that. Where it runs turns out to matter a lot, and we will come back to it.",dur:7.0,cam:()=>WIDE,cd:2.4,min:3.6},
+ {part:"5c",name:"Messaging platform",t:"Many ways in",say:"And those conversations do not all start in the same place. One might come from the chat app, another from a team channel, another from a text message.",dur:8.2,cam:()=>BP.sky,cd:.6,board:'sky',id:"b74"},
+ {part:"5c",name:"Messaging platform",t:"One shape out",say:"The harness takes each of those messages and puts it into the same structure: the notes on top, that conversation's history, and the new message.",dur:7.6,cam:()=>BP.sky,cd:.6,board:'sky',id:"b75"},
+ {part:"5c",name:"Messaging platform",t:"All the brain sees",say:"The brain never sees where a message came from. It only ever sees the packet.",dur:4.2,cam:()=>BP.sky,cd:.6,board:'sky',id:"b76"},
 ];
-SC.forEach((b,k)=>{b.k=k;b.id='b'+String(k+1).padStart(2,'0')});
+SC.forEach((b,k)=>{b.k=k;b.id=b.id||'b'+String(k+1).padStart(2,'0');b.ch=k<=5?0:k<=11?1:k<=29?2:k<=32?4:3});
 /* The run plays these scenes in this order. Scenes left out (the ask, the work, the brain) were folded
-   into a neighbour when the script was edited; their state code stays so the numbering does not shift. */
-const ORDER=[0,1,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32];
+   into a neighbour when the script was edited; their state code stays so the numbering does not shift.
+   Scenes 33 to 35 (messaging platforms) were added later and play before 30. */
+const ORDER=[0,1,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,33,34,35,30,31,32];
 const beats=ORDER.map(k=>SC[k]);
 const N=beats.length;
 
 /* everything on screen is a pure function of (beat, seconds into it), so stepping back works */
 function stateAt(i,u){
   const s={scr:{typed:0,caret:false,sent:false,split:0,tool1:0,tool2:0,crm:'table',hi:-1,reply:0,freeze:0,rings:0,fills:null},
-    pin:0,ain:0,br:0,aout:0,pout:0,wire:0,chip:0,net:0,front:true,card:{v:0,x:.5,open:0,base:2},rep:{v:0,x:8},L:{},bd:null,pin3:0,hx:0};
+    pin:0,ain:0,br:0,aout:0,pout:0,wire:0,chip:0,net:0,front:true,card:{v:0,x:.5,open:0,base:2},rep:{v:0,x:8},L:{},bd:null,pin3:0,hx:0,chv:0};
   const c=s.scr;
   if(i===0){const f=u/SC[0].dur;c.typed=seg(f,.22,.92);c.caret=f>.15&&f<.96&&Math.floor(u*2.2)%2===0;c.sent=f>.975}
   if(i===1){const f=u/SC[1].dur;c.typed=1;c.sent=true;c.split=ease(seg(f,0,.16));c.tool1=seg(f,.12,.32);c.hi=f>.14?Math.min(3,Math.floor(seg(f,.14,.32)*4.4)):-1;c.tool2=seg(f,.36,.58);c.crm=f>.52?'card':'table';c.reply=seg(f,.6,.96)}
@@ -532,7 +559,7 @@ function stateAt(i,u){
   if(i===8){s.wire=lerp(WINFRAC,1,ease(seg(u,0,3.4)));s.chip=ease(seg(u,3.6,5.2));s.net=seg(u,4.6,7);s.L.chip=u>5&&u<7.4?1:0;s.L.brain=u>6.2?1:0}
   if(i>=4)s.wire=1; if(i>=6)s.net=1;
   if(i===4)s.front=false;
-  if(i===5){const f=u/SC[5].dur;s.front=false;s.net=seg(f,.34,.5);s.hx=E(seg(f,.5,.66));s.L.zmodel=f>.36?1:0;s.L.zharn=f>.56?1:0;s.L.zplat=f>.76?1:0}
+  if(i===5){const f=u/SC[5].dur;s.front=false;s.net=seg(f,.34,.5);s.hx=E(seg(f,.5,.66));s.L.zmodel=f>.36?1:0;s.L.zharn=f>.56?1:0;s.L.zplat=f>.76?1:0;s.chv=E(seg(f,.76,.92))}
   if(i>=9){s.chip=0;s.front=i>=12}
   if(i>=12){const b=SC[i];if(b.board)s.bd={i,u,a:b.board,op:1};s.pin3=i===32?E(seg(u,1.2,2.2)):0}
   if(i===9){s.card.v=seg(u,.6,1.1);s.card.x=lerp(.5,4.4,ease(seg(u,.9,5.4)))}
@@ -560,6 +587,7 @@ function apply(s){
     if(k!==boardKey){boardKey=k;bg.clearRect(0,0,BW,BH);bg.save();if(s.bd.a==='desk'){bg.fillStyle='rgba(251,245,236,.86)';rr(bg,30,60,BW-60,BH-190,44);bg.fill()}BD[s.bd.i](bg,uu);bg.restore();btex.needsUpdate=true}
     if(s.bd.a==='sky')tube.visible=false}
   else board.visible=false;
+  chG.visible=s.chv>.01;chG.children.forEach(m=>{m.material.opacity=s.chv});
   hxG.visible=s.hx>.01;hxG.scale.setScalar(.3+.7*s.hx);hxGear.rotation.z=-performance.now()/1600;
   pinCard.visible=pinHead.visible=s.pin3>.01;pinCard.scale.setScalar(.2+.8*s.pin3);pinHead.scale.setScalar(s.pin3)}
 
@@ -569,7 +597,7 @@ function apply(s){
 let bi=0,t0=0,from=null,mode='step',held=false,started=false,lost=0,heldAt=null,voiceOn=true,speaking=false,film=false;const tgt=new V3();
 const gapOf=i=>/[.?!]["'’”]?\s*$/.test(beats[i].say||'.')?.34:.1, canSpeak='speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
 /* Recorded narration: one clip per beat in voice/, with its length in seconds. A beat with no clip falls back to the device voice. */
-const VOICE={b01:6.35,b02:5.51,b05:1.67,b06:6.95,b07:10.27,b08:11.1,b10:5.8,b11:7.78,b12:12.77,b13:4.83,b14:10.76,b15:13.22,b16:2.69,b17:1.75,b18:3.6,b19:6.3,b20:3.42,b21:5.2,b22:5.04,b23:2.46,b24:3.06,b25:3.94,b26:3.11,b27:1.52,b28:3.79,b29:4.44,b30:4.83,b31:2.17,b32:3.24,b33:3.76};
+const VOICE={b01:6.35,b02:5.51,b05:1.67,b06:6.95,b07:10.27,b08:11.1,b10:5.8,b11:7.78,b12:12.77,b13:4.83,b14:10.76,b15:13.22,b16:2.69,b17:1.75,b18:3.6,b19:6.3,b20:3.42,b21:5.2,b22:5.04,b23:2.46,b24:3.06,b25:3.94,b26:3.11,b27:1.52,b28:3.79,b29:4.44,b30:4.83,b31:2.17,b32:3.24,b33:3.76,b74:7.89,b75:7.34,b76:3.71};
 const idOf=i=>beats[i].id, clips={};let clip=null;
 /* In a played run each beat lasts as long as its narration needs, within limits, and its picture is paced to fit. */
 const lenOf=i=>{const b=beats[i],v=VOICE[idOf(i)];return v?Math.max(clamp(v+.25,b.dur*.45,b.dur*2.2),b.min||0):(b.len||b.dur)};
@@ -580,15 +608,15 @@ function clipFor(i){const id=idOf(i);if(!VOICE[id])return null;if(!clips[id]){co
 const clock=()=>(heldAt!==null?heldAt:performance.now())-lost;
 const where=$('#where'),bar=$('#bar'),cap=$('#cap'),capT=$('#capT'),capP=$('#capP'),bPrev=$('#bPrev'),bNext=$('#bNext'),bPlay=$('#bPlay'),bVoice=$('#bVoice'),startEl=$('#start');
 /* the chapter strip: every part of the guide by name, so the viewer can see where they are in the whole */
-const CH=[['1','Overview'],['2','The model'],['3','Sessions'],['4','Notes'],['5a','Harness'],['5b','Where it runs'],['6','Tools'],['7','Tool menu'],['8','The loop'],['9','Claude Code'],['10','Three setups']];
-CH.forEach(c=>{const e=document.createElement('span');e.textContent=c[1];bar.appendChild(e)});
+const CH=['Overview','Language model','Agent harness','Messaging platform','Where it runs','Taking action','Putting it together'];
+CH.forEach(c=>{const e=document.createElement('span');e.textContent=c;bar.appendChild(e)});
 
 function setCap(b){capT.textContent=b.t;capT.hidden=!b.t;capP.textContent=b.say||b.silent;capP.className=b.say?'':'silent'}
 function buttons(){bPrev.disabled=bi===0;bNext.textContent=bi===N-1?'Restart ↺':'Next →';
   bPlay.textContent=mode==='play'&&!held?'❚❚ Pause':'▶ Play';bVoice.setAttribute('aria-pressed',String(voiceOn))}
 function hud(){const b=beats[bi],inPart=beats.filter(x=>x.part===b.part),k=inPart.indexOf(b)+1;
-  where.innerHTML='Part '+b.part+' of 10 &middot; <b>'+b.name+'</b> &middot; '+k+'/'+inPart.length;
-  const ci=CH.findIndex(c=>c[0]===String(b.part)),built=new Set(beats.map(x=>String(x.part)));[...bar.children].forEach((e,i)=>{e.classList.toggle('on',i===ci);e.classList.toggle('todo',!built.has(CH[i][0]))});buttons();
+  where.innerHTML='<b>'+CH[b.ch]+'</b>'+(b.name!==CH[b.ch]&&b.ch>0?' &middot; '+b.name:'')+' &middot; '+k+'/'+inPart.length;
+  const built=new Set(beats.map(x=>x.ch));[...bar.children].forEach((e,i)=>{e.classList.toggle('on',i===b.ch);e.classList.toggle('todo',!built.has(i))});buttons();
   if(film||!started){setCap(b)}else{cap.classList.add('swap');setTimeout(()=>{setCap(beats[bi]);cap.classList.remove('swap')},260)}started=true}
 function hush(){speaking=false;if(clip){try{clip.pause()}catch(e){}clip=null}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
 function speak(b){hush();if(!voiceOn||mode!=='play'||!b.say)return;
